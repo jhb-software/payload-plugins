@@ -26,7 +26,7 @@
     "@payloadcms/richtext-lexical": "^3.94.2",
     "@payloadcms/translations": "^3.94.2",
     "@payloadcms/ui": "^3.94.2",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "payload": "^3.94.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
