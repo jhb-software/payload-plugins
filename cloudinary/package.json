@@ -36,9 +36,9 @@
   },
   "devDependencies": {
     "@payloadcms/eslint-config": "^3.28.0",
-    "@payloadcms/plugin-cloud-storage": "^3.94.2",
+    "@payloadcms/plugin-cloud-storage": "^3.95.0",
     "@swc/cli": "^0.8.2",
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.30",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "copyfiles": "2.4.1",
@@ -49,9 +49,9 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "@payloadcms/plugin-cloud-storage": "^3.94.2",
+    "@payloadcms/plugin-cloud-storage": "^3.95.0",
     "next": "^15.0.0 || ^16.0.0",
-    "payload": "^3.94.2"
+    "payload": "^3.95.0"
   },
   "files": [
     "dist"

@@ -31,24 +31,24 @@
     "prepublishOnly": "pnpm clean && pnpm build"
   },
   "dependencies": {
-    "p-map": "^7.1.1",
+    "p-map": "^7.1.2",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@payloadcms/translations": "^3.94.2",
-    "@payloadcms/ui": "^3.94.2",
+    "@payloadcms/translations": "^3.95.0",
+    "@payloadcms/ui": "^3.95.0",
     "next": "^15.1.0 || ^16.0.0",
-    "payload": "^3.94.2",
+    "payload": "^3.95.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@payloadcms/db-sqlite": "^3.94.2",
+    "@payloadcms/db-sqlite": "^3.95.0",
     "@payloadcms/eslint-config": "^3.28.0",
-    "@payloadcms/plugin-cloud-storage": "^3.94.2",
-    "@payloadcms/translations": "^3.94.2",
+    "@payloadcms/plugin-cloud-storage": "^3.95.0",
+    "@payloadcms/translations": "^3.95.0",
     "@swc/cli": "^0.8.2",
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.30",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "copyfiles": "2.4.1",
@@ -56,7 +56,7 @@
     "prettier": "3.10.2",
     "rimraf": "6.1.4",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "files": [

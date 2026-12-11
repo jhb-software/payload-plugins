@@ -46,7 +46,9 @@ update_dependencies() {
     # would otherwise be collapsed to a single `^16.x.x` by ncu.
     # Skip `astro`: the richtext-lexical plugin's peer range `>=5.x` is
     # intentionally broad and ncu would narrow it to the current major.
-    npx npm-check-updates -u --target latest --dep peer --reject next,react,react-dom,astro,eslint-config-next,typescript,eslint,@eslint/js || return 1
+    # `--cooldown 1` mirrors pnpm's default minimumReleaseAge (1 day): without
+    # it, ncu raises peer ranges to versions pnpm then refuses to install.
+    npx npm-check-updates -u --target latest --cooldown 1 --dep peer --reject next,react,react-dom,astro,eslint-config-next,typescript,eslint,@eslint/js || return 1
 
     # Reinstall to update lockfile after peerDependencies change
     pnpm install || return 1

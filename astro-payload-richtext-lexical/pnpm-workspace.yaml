@@ -19,10 +19,11 @@ minimumReleaseAgeExclude:
   - '@payloadcms/graphql@3.90.1'
 
 overrides:
+  css-what: '^8.1.0'
   js-yaml: '^4.3.2'
   dompurify: '^3.4.13'
   prettier: '3.10.2'
-  next: '16.5.0'
+  next: '16.5.1'
   happy-dom: '^21.0.4'
   'minimatch@>=7.0.0 <11.0.1': '^11.0.1'
   'undici@>=7.0.0 <7.29.1': '^7.29.1'
