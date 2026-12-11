@@ -31,21 +31,21 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@payloadcms/translations": "^3.94.2",
+    "@payloadcms/translations": "^3.95.0",
     "bson-objectid": "^2.0.4",
     "he": "^2.0.0"
   },
   "peerDependencies": {
-    "@payloadcms/ui": "^3.94.2",
+    "@payloadcms/ui": "^3.95.0",
     "next": "^15.0.0 || ^16.0.0",
-    "payload": "^3.94.2",
+    "payload": "^3.95.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@payloadcms/eslint-config": "^3.28.0",
     "@swc/cli": "^0.8.2",
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.30",
     "@types/he": "^1.2.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -55,7 +55,7 @@
     "rimraf": "^6.1.4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "files": [
     "dist"
