@@ -7,7 +7,7 @@ import { Suspense } from 'react'
 import type { DeploymentsInfo } from '../endpoints/getDeployments.js'
 import type { VercelDeploymentsTranslationKeys } from '../translations/index.js'
 import type { DeploymentTarget, VercelDeploymentsPluginConfig } from '../types.js'
-import type { VercelDeployment } from '../utilities/vercelApiClient.js'
+import type { VercelDeploymentState } from '../utilities/vercelApiClient.js'
 
 import { Card } from './Card.js'
 import { DeploymentStatusPoller } from './DeploymentStatusPoller.js'
@@ -311,6 +311,27 @@ function DeploymentInfoRowSkeleton({ icon, label }: { icon: React.ReactNode; lab
   )
 }
 
+/**
+ * Label and pill style per Vercel deployment state. A state missing here (one Vercel adds
+ * later) renders as "unknown" rather than as a raw translation key.
+ */
+const deploymentStatusDisplay: Record<
+  VercelDeploymentState,
+  { label: VercelDeploymentsTranslationKeys; pillStyle: PillProps['pillStyle'] }
+> = {
+  BLOCKED: { label: 'vercel-dashboard:vercelDeploymentStatusBlocked', pillStyle: 'error' },
+  BUILDING: { label: 'vercel-dashboard:vercelDeploymentStatusBuilding', pillStyle: 'warning' },
+  CANCELED: { label: 'vercel-dashboard:vercelDeploymentStatusCanceled', pillStyle: 'light-gray' },
+  DELETED: { label: 'vercel-dashboard:vercelDeploymentStatusDeleted', pillStyle: 'light-gray' },
+  ERROR: { label: 'vercel-dashboard:vercelDeploymentStatusError', pillStyle: 'error' },
+  INITIALIZING: {
+    label: 'vercel-dashboard:vercelDeploymentStatusInitializing',
+    pillStyle: 'warning',
+  },
+  QUEUED: { label: 'vercel-dashboard:vercelDeploymentStatusQueued', pillStyle: 'light-gray' },
+  READY: { label: 'vercel-dashboard:vercelDeploymentStatusReady', pillStyle: 'success' },
+}
+
 function DeploymentInfoRow({
   deploymentInfo,
   i18n,
@@ -324,24 +345,11 @@ function DeploymentInfoRow({
 }) {
   const t = i18n.t as TFunction<VercelDeploymentsTranslationKeys>
 
-  const deploymentStatusToPillStyle = (
-    status: VercelDeployment['status'],
-  ): PillProps['pillStyle'] => {
-    switch (status) {
-      case 'BUILDING':
-        return 'warning'
-      case 'CANCELED':
-      case 'DELETED':
-      case 'QUEUED':
-        return 'light-gray'
-      case 'ERROR':
-        return 'error'
-      case 'INITIALIZING':
-        return 'warning'
-      case 'READY':
-        return 'success'
-    }
-  }
+  const status = deploymentInfo?.status
+  const knownStatus = status && Object.hasOwn(deploymentStatusDisplay, status) ? status : undefined
+  const statusDisplay = knownStatus
+    ? deploymentStatusDisplay[knownStatus as VercelDeploymentState]
+    : undefined
 
   return (
     <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '0.5rem 0.75rem' }}>
@@ -367,23 +375,10 @@ function DeploymentInfoRow({
           target="_blank"
           title={t('vercel-dashboard:deploymentInfoInspectDeployment')}
         >
-          <Pill
-            pillStyle={
-              deploymentInfo?.status
-                ? deploymentStatusToPillStyle(deploymentInfo.status as VercelDeployment['status'])
-                : 'light-gray'
-            }
-            size="small"
-          >
+          <Pill pillStyle={statusDisplay?.pillStyle ?? 'light-gray'} size="small">
             <div style={{ alignItems: 'center', display: 'flex', gap: '0.25rem' }}>
-              {deploymentInfo?.status
-                ? t(
-                    'vercel-dashboard:vercelDeploymentStatus' +
-                      (deploymentInfo.status.charAt(0).toUpperCase() +
-                        deploymentInfo.status.slice(1).toLowerCase()),
-                  )
-                : t('vercel-dashboard:vercelDeploymentStatusUnknown')}
-              {deploymentInfo?.status === 'BUILDING' ? <SpinnerIcon /> : null}
+              {t(statusDisplay?.label ?? 'vercel-dashboard:vercelDeploymentStatusUnknown')}
+              {status === 'BUILDING' ? <SpinnerIcon /> : null}
             </div>
           </Pill>
         </a>
