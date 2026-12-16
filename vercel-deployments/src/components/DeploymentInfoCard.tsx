@@ -346,10 +346,10 @@ function DeploymentInfoRow({
   const t = i18n.t as TFunction<VercelDeploymentsTranslationKeys>
 
   const status = deploymentInfo?.status
-  const knownStatus = status && Object.hasOwn(deploymentStatusDisplay, status) ? status : undefined
-  const statusDisplay = knownStatus
-    ? deploymentStatusDisplay[knownStatus as VercelDeploymentState]
-    : undefined
+  const statusDisplay =
+    status && Object.hasOwn(deploymentStatusDisplay, status)
+      ? deploymentStatusDisplay[status as VercelDeploymentState]
+      : undefined
 
   return (
     <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '0.5rem 0.75rem' }}>
