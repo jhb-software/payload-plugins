@@ -4,14 +4,22 @@
  */
 
 // API Response Types
+
+/**
+ * Deployment states Vercel reports. `BLOCKED` marks a deployment Vercel refused to build,
+ * e.g. because the commit author is not a member of the team.
+ */
+export type VercelDeploymentState =
+  'BLOCKED' | 'BUILDING' | 'CANCELED' | 'DELETED' | 'ERROR' | 'INITIALIZING' | 'QUEUED' | 'READY'
+
 export interface VercelDeployment {
   created: number
   id: string
   inspectorUrl: null | string
   name: string
   ready?: number
-  state: 'BUILDING' | 'CANCELED' | 'DELETED' | 'ERROR' | 'INITIALIZING' | 'QUEUED' | 'READY'
-  status: 'BUILDING' | 'CANCELED' | 'DELETED' | 'ERROR' | 'INITIALIZING' | 'QUEUED' | 'READY'
+  state: VercelDeploymentState
+  status: VercelDeploymentState
   uid: string
 }
 

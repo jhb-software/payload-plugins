@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: show a translated "Blocked" status for deployments Vercel blocked (and "Unknown Status" for any other unrecognized state) instead of a raw translation key, and stop the fast status polling once a deployment is blocked
+
 ## 0.4.1
 
 - fix: accept any React `^19.2.0` as a peer dependency instead of exactly `19.3.0`, which caused install warnings in projects on other 19.x versions
