@@ -2,17 +2,17 @@ import type { Field, PointField } from 'payload'
 
 import type { GeoCodingFieldConfig } from '../types/GeoCodingFieldConfig.js'
 
+import { fieldNames } from '../constants.js'
 import {
   createAddressBeforeChangeHook,
   createMetaBeforeChangeHook,
   createPointBeforeChangeHook,
-  fieldNames,
 } from '../hooks/geocodeBeforeChange.js'
 
 /**
  * Creates a row field containing:
  * 1. The provided point field, holding `[longitude, latitude]`
- * 2. A `{name}_meta` JSON field with the place's name, address and Google Place ID, picked in the
+ * 2. A `{name}_meta` JSON field with the place's name, address and place ID, picked in the
  *    admin panel through an address autocomplete
  * 3. A `{name}_address` text field, hidden in the admin panel: an address written here through the
  *    Local API, REST, GraphQL or an MCP tool is geocoded on save into the point and meta fields,

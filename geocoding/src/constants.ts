@@ -5,3 +5,18 @@
  * Endpoints are served under `<routes.api>/<PLUGIN_SLUG>/...`, e.g. `/api/geocoding/search`.
  */
 export const PLUGIN_SLUG = 'geocoding'
+
+/** Suffix of the JSON field next to the point that describes the place. */
+export const META_SUFFIX = '_meta'
+
+/** Suffix of the hidden text field next to the point that takes an address to geocode. */
+export const ADDRESS_SUFFIX = '_address'
+
+/** The names of the fields `geocodingField` creates next to a point field. */
+export function fieldNames(pointFieldName: string) {
+  return {
+    address: pointFieldName + ADDRESS_SUFFIX,
+    meta: pointFieldName + META_SUFFIX,
+    point: pointFieldName,
+  }
+}

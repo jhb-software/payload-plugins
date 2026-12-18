@@ -6,6 +6,7 @@ import type { GeocodeFailureReason, GeocodeQuery, GeocodingResult } from '../geo
 import type { GeocodingAddressArgs, GeoCodingFieldConfig } from '../types/GeoCodingFieldConfig.js'
 import type { LocationMeta } from '../types/LocationMeta.js'
 
+import { fieldNames } from '../constants.js'
 import { geocode } from '../geocode.js'
 import { meetsPrecision } from '../geocoder/precision.js'
 
@@ -31,14 +32,6 @@ const KEEP: Resolution = {}
  * operation, so two documents (or two blocks) never share a result, even within one request.
  */
 const resolutions = new WeakMap<object, Map<string, Promise<Resolution>>>()
-
-export function fieldNames(pointFieldName: string) {
-  return {
-    address: `${pointFieldName}_address`,
-    meta: `${pointFieldName}_meta`,
-    point: pointFieldName,
-  }
-}
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : {}

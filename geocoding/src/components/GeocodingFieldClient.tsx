@@ -2,19 +2,15 @@
 /// <reference types="google.maps" />
 import type { FieldBaseClient } from 'payload'
 
-import { FieldError, FieldLabel, ReactSelect, useField } from '@payloadcms/ui'
+import { FieldError, FieldLabel, ReactSelect, useDebounce, useField } from '@payloadcms/ui'
 import { useEffect, useRef, useState } from 'react'
 
+import type { LocationMeta } from '../types/LocationMeta.js'
+
+import { META_SUFFIX } from '../constants.js'
 import { loadGoogleMapsPlaces } from './loadGoogleMapsPlaces.js'
 
-type SelectOption = { label: string; value: unknown }
-
-interface LocationMeta {
-  formattedAddress: string
-  name: string
-  placeId: string
-  types: string[]
-}
+type SelectOption = { label: string; value: string }
 
 interface GeocodingFieldComponentProps {
   field: Pick<FieldBaseClient, 'label' | 'required'>
@@ -31,27 +27,33 @@ function toSelectOption(meta: LocationMeta): SelectOption {
   return { label, value: meta.placeId }
 }
 
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
 export const GeocodingFieldClient = ({
   field,
   googleMapsApiKey,
   path,
 }: GeocodingFieldComponentProps) => {
-  const pointFieldPath = path.endsWith('_meta') ? path.slice(0, -'_meta'.length) : path
+  const pointFieldPath = path.endsWith(META_SUFFIX) ? path.slice(0, -META_SUFFIX.length) : path
 
   const { setValue: setLocationMeta, value: locationMeta } = useField<LocationMeta | null>({
     path,
   })
   const { setValue: setPoint } = useField<Array<number>>({ path: pointFieldPath })
 
+  const [input, setInput] = useState('')
+  const query = useDebounce(input, 300)
   const [options, setOptions] = useState<SelectOption[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<null | string>(null)
-  const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null)
-  const debounceRef = useRef<null | ReturnType<typeof setTimeout>>(null)
-  // Only the latest search may set the options: debounced requests can resolve out of order.
-  const searchRef = useRef(0)
   // Loading Google Maps failed: nothing can be searched until the page reloads.
   const [loadError, setLoadError] = useState<null | string>(null)
+  // One autocomplete session: its searches and the details of the picked place are billed once.
+  const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null)
+  // The predictions of the latest search: `toPlace()` carries the session token to the details.
+  const predictionsRef = useRef(new Map<string, google.maps.places.PlacePrediction>())
+  // Only the latest pick may set the field: place details can resolve out of order.
+  const pickRef = useRef(0)
 
   useEffect(() => {
     if (!googleMapsApiKey) {
@@ -65,94 +67,88 @@ export const GeocodingFieldClient = ({
     })
     return () => {
       cancelled = true
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current)
-      }
     }
   }, [googleMapsApiKey])
 
-  const handleInputChange = (inputValue: string) => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current)
-    }
-    if (!inputValue || inputValue.length < 2) {
+  useEffect(() => {
+    if (!googleMapsApiKey || query.length < 2) {
       setOptions([])
       setIsLoading(false)
       return
     }
-
-    debounceRef.current = setTimeout(async () => {
-      const search = ++searchRef.current
-      setIsLoading(true)
-      setError(null)
+    // Only the latest search may set the options: searches can resolve out of order.
+    let stale = false
+    setIsLoading(true)
+    setError(null)
+    void (async () => {
       try {
-        if (!sessionTokenRef.current) {
-          sessionTokenRef.current = new google.maps.places.AutocompleteSessionToken()
-        }
-
+        await loadGoogleMapsPlaces(googleMapsApiKey)
+        sessionTokenRef.current ??= new google.maps.places.AutocompleteSessionToken()
         const { suggestions } =
           await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-            input: inputValue,
+            input: query,
             sessionToken: sessionTokenRef.current,
           })
-
-        if (search !== searchRef.current) {
+        if (stale) {
           return
         }
-        setOptions(
-          suggestions
-            .filter((s) => s.placePrediction != null)
-            .map((s) => ({
-              label: s.placePrediction!.text.text,
-              value: s.placePrediction!.placeId,
-            })),
+        const predictions = suggestions.flatMap((s) =>
+          s.placePrediction ? [s.placePrediction] : [],
         )
+        predictionsRef.current = new Map(predictions.map((p) => [p.placeId, p]))
+        setOptions(predictions.map((p) => ({ label: p.text.text, value: p.placeId })))
       } catch (e) {
-        if (search === searchRef.current) {
+        if (!stale) {
           setOptions([])
           // E.g. the Places API (New) is not enabled for the key: say so instead of "No options".
-          setError(`Address search failed: ${e instanceof Error ? e.message : String(e)}`)
+          setError(`Address search failed: ${errorText(e)}`)
         }
       } finally {
-        if (search === searchRef.current) {
+        if (!stale) {
           setIsLoading(false)
         }
       }
-    }, 300)
-  }
+    })()
+    return () => {
+      stale = true
+    }
+  }, [googleMapsApiKey, query])
 
-  const handleChange = (option: null | SelectOption | SelectOption[]) => {
-    if (!option || Array.isArray(option)) {
+  const handleChange = (option: null | SelectOption) => {
+    const pick = ++pickRef.current
+    if (!option) {
       setPoint(null)
       setLocationMeta(null)
       return
     }
 
-    const placeId = option.value as string
+    const placeId = option.value
+    const place =
+      predictionsRef.current.get(placeId)?.toPlace() ??
+      new google.maps.places.Place({ id: placeId })
+    // The details call ends the session: the next search starts a new one.
+    sessionTokenRef.current = null
     setError(null)
-    new google.maps.places.Place({ id: placeId })
-      .fetchFields({
-        fields: ['displayName', 'formattedAddress', 'location', 'types'],
-        sessionToken: sessionTokenRef.current,
-      } as { sessionToken: unknown } & google.maps.places.FetchFieldsRequest)
+    place
+      .fetchFields({ fields: ['displayName', 'formattedAddress', 'location', 'types'] })
       .then(({ place }) => {
-        sessionTokenRef.current = null
-        if (place.location) {
-          setPoint([place.location.lng(), place.location.lat()])
-          const formattedAddress = place.formattedAddress ?? place.displayName ?? ''
-          setLocationMeta({
-            name: place.displayName ?? formattedAddress,
-            formattedAddress,
-            placeId,
-            types: place.types ?? [],
-          })
+        if (pick !== pickRef.current || !place.location) {
+          return
+        }
+        setPoint([place.location.lng(), place.location.lat()])
+        const formattedAddress = place.formattedAddress ?? place.displayName ?? ''
+        setLocationMeta({
+          name: place.displayName ?? formattedAddress,
+          formattedAddress,
+          placeId,
+          types: place.types ?? [],
+        })
+      })
+      .catch((e) => {
+        if (pick === pickRef.current) {
+          setError(`Could not load the selected place, pick it again: ${errorText(e)}`)
         }
       })
-      .catch((e) =>
-        setError(
-          `Could not load the selected place, pick it again: ${e instanceof Error ? e.message : String(e)}`,
-        ),
-      )
   }
 
   return (
@@ -172,7 +168,7 @@ export const GeocodingFieldClient = ({
           isLoading={isLoading}
           isSearchable
           onChange={(val) => handleChange(val as null | SelectOption)}
-          onInputChange={handleInputChange}
+          onInputChange={setInput}
           options={options}
           placeholder="Search for a place..."
           value={locationMeta ? toSelectOption(locationMeta) : undefined}

@@ -2,8 +2,9 @@ import type { BasePayload } from 'payload'
 
 import type { LocationMeta } from '../types/LocationMeta.js'
 
+import { META_SUFFIX } from '../constants.js'
+
 const LEGACY_SUFFIX = '_googlePlacesData'
-const META_SUFFIX = '_meta'
 
 type LegacyGeoData = {
   label?: unknown
