@@ -11,8 +11,8 @@ type SelectOption = { label: string; value: unknown }
 
 interface LocationMeta {
   formattedAddress: string
-  googlePlaceId: string
   name: string
+  placeId: string
   types: string[]
 }
 
@@ -28,7 +28,7 @@ function toSelectOption(meta: LocationMeta): SelectOption {
     meta.name && meta.formattedAddress && !meta.formattedAddress.startsWith(meta.name)
       ? `${meta.name}, ${meta.formattedAddress}`
       : meta.formattedAddress || meta.name
-  return { label, value: meta.googlePlaceId }
+  return { label, value: meta.placeId }
 }
 
 export const GeocodingFieldClient = ({
@@ -143,7 +143,7 @@ export const GeocodingFieldClient = ({
           setLocationMeta({
             name: place.displayName ?? formattedAddress,
             formattedAddress,
-            googlePlaceId: placeId,
+            placeId,
             types: place.types ?? [],
           })
         }

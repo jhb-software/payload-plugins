@@ -64,7 +64,7 @@ const requiredFields = {
   location2_meta: {
     name: 'Test',
     formattedAddress: 'Test',
-    googlePlaceId: 'test',
+    placeId: 'test',
     types: ['test'],
   },
 }
@@ -96,7 +96,7 @@ describe('Geocoding plugin field structure', () => {
     const meta = {
       name: 'Berlin',
       formattedAddress: 'Berlin, Germany',
-      googlePlaceId: 'abc',
+      placeId: 'abc',
       types: ['locality'],
     }
     const page = await payload.create({
@@ -130,7 +130,7 @@ describe('Geocoding plugin field structure', () => {
     const meta = {
       name: 'Place',
       formattedAddress: 'Somewhere',
-      googlePlaceId: 'xyz',
+      placeId: 'xyz',
       types: ['locality'],
     }
     const page = await payload.create({
@@ -153,13 +153,13 @@ describe('Geocoding plugin field structure', () => {
     const metaA = {
       name: 'A',
       formattedAddress: 'Place A',
-      googlePlaceId: 'a',
+      placeId: 'a',
       types: ['locality'],
     }
     const metaB = {
       name: 'B',
       formattedAddress: 'Place B',
-      googlePlaceId: 'b',
+      placeId: 'b',
       types: ['locality'],
     }
     const page = await payload.create({
@@ -195,7 +195,7 @@ describe('An address sent in {name}_address', () => {
     expect(page.location_meta).toEqual({
       name: 'Alexanderplatz 1',
       formattedAddress: 'Alexanderplatz 1, 10178 Berlin, Germany',
-      googlePlaceId: 'ChIJp1l4uWBRqEcR2SPNRBMhtAI',
+      placeId: 'ChIJp1l4uWBRqEcR2SPNRBMhtAI',
       partialMatch: false,
       precision: 'exact',
       query: 'Alexanderplatz 1, Berlin',
@@ -719,7 +719,7 @@ describe('Geocoding field inside a Lexical block', () => {
     const meta = {
       name: 'Berlin',
       formattedAddress: 'Berlin, Germany',
-      googlePlaceId: 'abc',
+      placeId: 'abc',
       types: ['locality'],
     }
     const doc = await payload.create({

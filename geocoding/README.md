@@ -43,7 +43,7 @@ The server key is never sent to the browser. There is no fallback from the serve
 
 ## Storing geocoding results
 
-Geocoding results are licensed by the provider, so how long they may be stored is set by the provider's terms, not by this plugin. Google's terms, for example, allow caching coordinates only for a limited time, while place IDs (kept in `{name}_meta.googlePlaceId`) may be stored. Complying with the provider's terms is the responsibility of the project using the plugin.
+Geocoding results are licensed by the provider, so how long they may be stored is set by the provider's terms, not by this plugin. Google's terms, for example, allow caching coordinates only for a limited time, while place IDs (kept in `{name}_meta.placeId`) may be stored. Complying with the provider's terms is the responsibility of the project using the plugin.
 
 ## Usage
 
@@ -60,7 +60,7 @@ geocodingField({
 
 This adds two fields next to the point:
 
-- `location_meta`, a JSON field holding the selected place: `name`, `formattedAddress`, `googlePlaceId`, `types`, and for server-side geocoding also `precision`, `partialMatch` and the geocoded `query`. In the admin panel it renders as an address autocomplete that fills both fields.
+- `location_meta`, a JSON field holding the selected place: `name`, `formattedAddress`, `placeId`, `types`, and for server-side geocoding also `precision`, `partialMatch` and the geocoded `query`. In the admin panel it renders as an address autocomplete that fills both fields.
 - `location_address`, a text field hidden in the admin panel: an address written there is geocoded on save and then cleared (see [Usage with AI agents and the API](#usage-with-ai-agents-and-the-api)). It is a regular field, not a virtual one, so content tools and MCP servers that hide virtual fields still offer it. On Postgres and SQLite it adds an always-empty column.
 
 A localized point gets a localized `_meta` and `_address` too.

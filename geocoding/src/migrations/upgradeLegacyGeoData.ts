@@ -30,7 +30,7 @@ export function toLocationMeta(legacy: unknown): LocationMeta | null {
   return {
     name: text(value?.structured_formatting?.main_text) ?? formattedAddress,
     formattedAddress,
-    googlePlaceId: placeId,
+    placeId,
     types: Array.isArray(value?.types)
       ? value.types.filter((type): type is string => typeof type === 'string')
       : [],

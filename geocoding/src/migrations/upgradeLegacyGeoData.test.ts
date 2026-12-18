@@ -15,7 +15,7 @@ const legacy = {
 const meta = {
   name: 'Brandenburger Tor',
   formattedAddress: 'Brandenburger Tor, Pariser Platz, Berlin, Germany',
-  googlePlaceId: 'ChIJiQnyVcZRqEcRY0xnhE77uyY',
+  placeId: 'ChIJiQnyVcZRqEcRY0xnhE77uyY',
   types: ['tourist_attraction'],
 }
 

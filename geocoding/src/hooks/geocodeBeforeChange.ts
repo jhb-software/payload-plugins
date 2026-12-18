@@ -90,8 +90,8 @@ function toMeta(result: GeocodingResult, query: GeocodeQuery): LocationMeta {
   return {
     name: result.name,
     formattedAddress: result.formattedAddress,
-    googlePlaceId: result.placeId,
     partialMatch: result.partialMatch,
+    placeId: result.placeId,
     precision: result.precision,
     query: query.address,
     types: result.types,
