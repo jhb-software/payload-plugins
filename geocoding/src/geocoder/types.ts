@@ -59,6 +59,7 @@ export type GeocodeOutcome =
  * any other function of this shape as the plugin's `geocoder` option to use another provider.
  *
  * Results are ordered best match first. An address that matches nothing is
- * `{ ok: false, reason: 'no_results' }`, not an empty list.
+ * `{ ok: false, reason: 'no_results' }`, not an empty list. Lookups run inside saves (and their
+ * database transaction), so give up after a few seconds and answer `unavailable`.
  */
 export type Geocoder = (query: GeocodeQuery) => Promise<GeocodeOutcome>

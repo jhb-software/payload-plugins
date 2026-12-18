@@ -57,6 +57,23 @@ describe('Google geocoder', () => {
     })
   })
 
+  test('gives up on a Google request that hangs, instead of holding the save open', async () => {
+    // Behaves like fetch: settles only when the request's signal aborts.
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason as Error))
+        }),
+    )
+
+    const outcome = await createGoogleGeocoder({ apiKey: 'server-key', timeoutMs: 20 })({
+      address: 'Berlin',
+    })
+
+    expect(outcome).toMatchObject({ ok: false, reason: 'unavailable' })
+    expect(!outcome.ok && outcome.message).toBe('Google did not answer within 0.02 s. Retry later.')
+  })
+
   test('refuses an empty address without calling Google', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     expect(await geocoder({ address: '  ' })).toMatchObject({

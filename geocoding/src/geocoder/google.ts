@@ -79,11 +79,16 @@ function buildUrl(query: GeocodeQuery, apiKey: string): string {
   return url.toString()
 }
 
+/** How long a request may take before it counts as `unavailable`: lookups run during saves. */
+const DEFAULT_TIMEOUT_MS = 5000
+
 /**
  * A geocoder backed by the Google Geocoding API. The key must allow server-side requests: Google
- * refuses keys restricted by HTTP referrer here.
+ * refuses keys restricted by HTTP referrer here. A request that takes longer than `timeoutMs`
+ * (default 5000) is abandoned and reported as `unavailable`.
  */
-export function createGoogleGeocoder(options: { apiKey: string }): Geocoder {
+export function createGoogleGeocoder(options: { apiKey: string; timeoutMs?: number }): Geocoder {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
   return async (query) => {
     if (query.address.trim() === '') {
       return failure('invalid_request', 'The address is empty.')
@@ -91,12 +96,17 @@ export function createGoogleGeocoder(options: { apiKey: string }): Geocoder {
 
     let body: GoogleResponse
     try {
-      const response = await fetch(buildUrl(query, options.apiKey))
+      const response = await fetch(buildUrl(query, options.apiKey), {
+        signal: AbortSignal.timeout(timeoutMs),
+      })
       if (!response.ok) {
         return failure('unavailable', `Google answered HTTP ${response.status}.`)
       }
       body = await response.json()
     } catch (error) {
+      if (error instanceof Error && error.name === 'TimeoutError') {
+        return failure('unavailable', `Google did not answer within ${timeoutMs / 1000} s.`)
+      }
       const detail = error instanceof Error ? error.message : String(error)
       return failure('unavailable', `Google could not be reached (${detail}).`)
     }

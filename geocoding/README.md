@@ -199,6 +199,8 @@ const myGeocoder: Geocoder = async ({ address, country, language }) => {
 payloadGeocodingPlugin({ googleMapsApiKey, geocoder: myGeocoder })
 ```
 
+Lookups run during saves, inside their database transaction, so a geocoder should give up after a few seconds and answer `{ ok: false, reason: 'unavailable' }`. The bundled Google geocoder does so after 5 seconds.
+
 Check the provider's terms for how long its results may be stored, see [Storing geocoding results](#storing-geocoding-results).
 
 ## Upgrading from 0.2
