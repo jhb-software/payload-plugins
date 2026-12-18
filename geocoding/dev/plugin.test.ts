@@ -605,6 +605,40 @@ describe('An optional point filled from the document address', () => {
     expect(stored.name).toBe('Renamed')
     expect(urls.length).toBeGreaterThan(0)
   })
+
+  test('refuses an address change that cannot be geocoded instead of silently dropping the pin', async () => {
+    stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
+    const spot = await payload.create({
+      collection: 'spots',
+      data: { name: 'Spot', street: 'Alexanderplatz 1', city: 'Berlin' },
+    })
+
+    await expectFieldError(
+      payload.update({ collection: 'spots', id: spot.id, data: { street: 'Nowhere 99' } }),
+      /Could not geocode "Nowhere 99, Berlin".*set or clear the coordinates/,
+    )
+
+    const stored = await payload.findByID({ collection: 'spots', id: spot.id })
+    expect(stored.location).toEqual([13.4132, 52.5219])
+    expect(stored.street).toBe('Alexanderplatz 1')
+  })
+
+  test('drops the pin when the coordinates are cleared along with an ungeocodable address', async () => {
+    stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
+    const spot = await payload.create({
+      collection: 'spots',
+      data: { name: 'Spot', street: 'Alexanderplatz 1', city: 'Berlin' },
+    })
+
+    const updated = await payload.update({
+      collection: 'spots',
+      id: spot.id,
+      data: { street: 'Nowhere 99', location: null },
+    })
+
+    expect(updated.location).toBeFalsy()
+    expect(updated.location_meta).toBeFalsy()
+  })
 })
 
 describe('A localized point', () => {

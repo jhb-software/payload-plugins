@@ -201,11 +201,20 @@ async function resolve(args: HookArgs, config: GeoCodingFieldConfig): Promise<Re
   return geocodeTo(args.req, query, config, (error, reason) => {
     const transient = reason === 'unavailable' || reason === 'quota' || reason === 'denied'
     const fatal = config.pointField.required === true && !isDraftSave(args)
-    // A temporary failure keeps a pin the next save can refresh; a definite one (no match, too
-    // imprecise) clears it, since the old pin belongs to the old address.
-    return transient && point !== null
-      ? { error, fatal }
-      : { error, fatal, meta: null, point: null }
+    if (point === null) {
+      return { error, fatal, meta: null, point: null }
+    }
+    // A temporary failure keeps the pin for the next save to refresh.
+    if (transient) {
+      return { error, fatal }
+    }
+    // A definite failure (no match, too imprecise) leaves a pin that belongs to the old address.
+    // Refuse rather than silently keep or drop it: the caller fixes the address, or sets or
+    // clears the coordinates in the same save.
+    return {
+      error: `${error} The stored coordinates belong to the previous address: correct the address, or set or clear the coordinates.`,
+      fatal: true,
+    }
   })
 }
 

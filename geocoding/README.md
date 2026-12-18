@@ -94,22 +94,25 @@ geocodingField({
 })
 ```
 
-| Situation on save                                              | Result                                                     |
-| -------------------------------------------------------------- | ---------------------------------------------------------- |
-| The point is empty and the address is complete                 | The point is geocoded (again on every save until it fills) |
-| The caller sets the point                                      | The point is kept; nothing is geocoded                     |
-| The address changes and the stored point came from geocoding   | The point is geocoded again                                |
-| The address changes and the stored point was entered or picked | The point is kept                                          |
-| No match, or a match below `minPrecision`                      | The point is cleared (see below)                           |
-| The provider is down, over quota or refuses the key            | A stored point is kept; an empty one is tried next save    |
-| An autosave                                                    | Nothing is geocoded                                        |
-| A draft save                                                   | Failures do not refuse the save                            |
+| Situation on save                                               | Result                                                     |
+| --------------------------------------------------------------- | ---------------------------------------------------------- |
+| The point is empty and the address is complete                  | The point is geocoded (again on every save until it fills) |
+| The caller sets the point                                       | The point is kept; nothing is geocoded                     |
+| The address changes and the stored point came from geocoding    | The point is geocoded again                                |
+| The address changes and the stored point was entered or picked  | The point is kept                                          |
+| No match, or a match below `minPrecision`, for an empty point   | The point stays empty; a required one refuses publishing   |
+| No match, or a match below `minPrecision`, for a geocoded point | The save is refused, drafts included (see below)           |
+| The provider is down, over quota or refuses the key             | A stored point is kept; an empty one is tried next save    |
+| An autosave                                                     | Nothing is geocoded                                        |
+| A draft save                                                    | Failures for an empty point do not refuse the save         |
 
 Pass `country` (ISO 3166-1 alpha-2) whenever it is known, either from `address` or with the field's `country` option (a code or a function of the document): without it, a street name that exists in several countries can resolve to the wrong one. The stored address is in the request locale for a localized point, and in the default locale otherwise. A save across all locales (`locale: 'all'`) does not geocode.
 
 `minPrecision` is the least exact result the field stores: `exact` (building), `interpolated` (between house numbers), `center` (street or area center) or `approximate` (city, postal code; the default). Anything stricter than `approximate` also refuses partial matches.
 
 With `address`, a required point is enforced by the plugin rather than Payload, so the admin panel can submit a document whose point is still to be geocoded. When geocoding yields no usable point and the point is required, publishing fails with the reason as the field's error, e.g. _Could not geocode "Hauptstraße 999, Berlin" exactly enough: the best match "Hauptstraße, 10827 Berlin, Germany" is a partial match, and this field needs interpolated. Add the house number or postal code, or set the coordinates directly._
+
+When the address of a geocoded point changes to one that cannot be geocoded, the save is refused even for an optional point, since the stored pin belongs to the old address. Correct the address, or set or clear the coordinates in the same save.
 
 ## Usage with AI agents and the API
 
