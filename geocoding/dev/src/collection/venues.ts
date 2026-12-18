@@ -53,7 +53,10 @@ export const Venues: CollectionConfig = {
   ],
 }
 
-/** Optional point from an address: stays empty when the address cannot be geocoded. */
+/**
+ * Optional point from an address: stays empty when the address cannot be geocoded. Reads the
+ * address from the whole document (`data`) rather than the fields next to the point.
+ */
 export const Spots: CollectionConfig = {
   slug: 'spots',
   fields: [
@@ -62,7 +65,7 @@ export const Spots: CollectionConfig = {
     { name: 'city', type: 'text' },
     { name: 'country', type: 'text' },
     geocodingField({
-      address: venueAddress,
+      address: ({ data, req }) => venueAddress({ data, req, siblingData: data }),
       pointField: {
         name: 'location',
         type: 'point',

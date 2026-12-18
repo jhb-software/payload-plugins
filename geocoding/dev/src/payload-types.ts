@@ -398,9 +398,6 @@ export interface Venue {
 export interface Spot {
   id: number;
   name?: string | null;
-  street?: string | null;
-  city?: string | null;
-  country?: string | null;
   location_meta?: {
     name: string;
     country?: string;
@@ -421,6 +418,9 @@ export interface Spot {
    * Write an address here to set location on save (geocoded, then cleared). Fails the save with the reason when the address cannot be geocoded.
    */
   location_address?: string | null;
+  street?: string | null;
+  city?: string | null;
+  country?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -642,12 +642,12 @@ export interface VenuesSelect<T extends boolean = true> {
  */
 export interface SpotsSelect<T extends boolean = true> {
   name?: T;
-  street?: T;
-  city?: T;
-  country?: T;
   location_meta?: T;
   location?: T;
   location_address?: T;
+  street?: T;
+  city?: T;
+  country?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -695,6 +695,23 @@ describe('An optional point filled from the document address', () => {
     expect(later.location).toEqual([11.5755, 48.1374])
   })
 
+  test('geocodes the whole stored address when an update sends only one address field', async () => {
+    const urls = stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ, Marienplatz: MARIENPLATZ }))
+    const spot = await payload.create({
+      collection: 'spots',
+      data: { name: 'Spot', street: 'Marienplatz 1', city: 'Berlin' },
+    })
+
+    const moved = await payload.update({
+      collection: 'spots',
+      id: spot.id,
+      data: { city: 'München' },
+    })
+
+    expect(urls.at(-1)?.searchParams.get('address')).toBe('Marienplatz 1, München')
+    expect(moved.location).toEqual([11.5755, 48.1374])
+  })
+
   test('drops the pin when the coordinates are cleared along with an ungeocodable address', async () => {
     stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
     const spot = await payload.create({
