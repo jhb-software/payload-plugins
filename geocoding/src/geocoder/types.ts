@@ -51,7 +51,16 @@ export type GeocodeFailureReason =
 
 /** The answer of a geocoder. Never thrown: a failure is a value the caller decides about. */
 export type GeocodeOutcome =
-  | { message: string; ok: false; reason: GeocodeFailureReason }
+  | {
+      /**
+       * The provider's own words (e.g. Google's `error_message`, an exception). Logged on the
+       * server, never returned to callers: it can name the server's IP or the request URL.
+       */
+      detail?: string
+      message: string
+      ok: false
+      reason: GeocodeFailureReason
+    }
   | { ok: true; results: GeocodingResult[] }
 
 /**

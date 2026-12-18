@@ -12,6 +12,12 @@ const NOT_CONFIGURED: GeocodeOutcome = {
   reason: 'not_configured',
 }
 
+/** Longer input is no address: refuse it rather than send it to a paid API. */
+const MAX_ADDRESS_LENGTH = 300
+
+/** Distinct provider lookups one request may make, so one save cannot spend the quota. */
+const MAX_LOOKUPS_PER_REQUEST = 25
+
 function cacheFor(req: PayloadRequest): Map<string, Promise<GeocodeOutcome>> {
   const key = `${PLUGIN_SLUG}:geocodeCache`
   const existing = req.context[key]
@@ -52,34 +58,64 @@ export function geocode(args: { req: PayloadRequest } & GeocodeQuery): Promise<G
     language,
   }
 
+  if (query.address.length > MAX_ADDRESS_LENGTH) {
+    return Promise.resolve({
+      message: `The address is longer than ${MAX_ADDRESS_LENGTH} characters.`,
+      ok: false,
+      reason: 'invalid_request',
+    })
+  }
+
   const cache = cacheFor(req)
   const key = JSON.stringify([query.address, query.country, query.language])
   let outcome = cache.get(key)
   if (!outcome) {
-    outcome = settle(geocoder, query)
+    outcome =
+      cache.size >= MAX_LOOKUPS_PER_REQUEST
+        ? Promise.resolve<GeocodeOutcome>({
+            message: `One request may geocode at most ${MAX_LOOKUPS_PER_REQUEST} different addresses. Save the rest in another request.`,
+            ok: false,
+            reason: 'quota',
+          })
+        : settle(req, geocoder, query)
     cache.set(key, outcome)
   }
   return outcome
 }
 
-/** Runs a geocoder so that a custom one that throws or answers an empty list still yields a value. */
-async function settle(geocoder: Geocoder, query: GeocodeQuery): Promise<GeocodeOutcome> {
+/**
+ * Runs a geocoder so that a custom one that throws or answers an empty list still yields a value,
+ * and logs the provider's own words instead of returning them.
+ */
+async function settle(
+  req: PayloadRequest,
+  geocoder: Geocoder,
+  query: GeocodeQuery,
+): Promise<GeocodeOutcome> {
+  let outcome: GeocodeOutcome
   try {
-    const outcome = await geocoder(query)
-    if (outcome.ok && outcome.results.length === 0) {
-      return {
-        message: `No place matches "${query.address}". Check the spelling, or add the postal code, city or country.`,
-        ok: false,
-        reason: 'no_results',
-      }
-    }
-    return outcome
+    outcome = await geocoder(query)
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    return {
-      message: `The geocoder failed (${detail}). Retry later.`,
+    outcome = {
+      detail: error instanceof Error ? error.message : String(error),
+      message: 'The geocoder failed. Retry later.',
       ok: false,
       reason: 'unavailable',
     }
   }
+  if (outcome.ok) {
+    return outcome.results.length > 0
+      ? outcome
+      : {
+          message: `No place matches "${query.address}". Check the spelling, or add the postal code, city or country.`,
+          ok: false,
+          reason: 'no_results',
+        }
+  }
+  if (outcome.detail) {
+    req.payload.logger.error({
+      msg: `Geocoding "${query.address}" failed (${outcome.reason}): ${outcome.detail}`,
+    })
+  }
+  return { message: outcome.message, ok: false, reason: outcome.reason }
 }

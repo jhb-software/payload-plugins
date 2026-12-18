@@ -1,4 +1,4 @@
-import type { Field, PointField } from 'payload'
+import type { Field, FieldAccess, PointField } from 'payload'
 
 import type { GeoCodingFieldConfig } from '../types/GeoCodingFieldConfig.js'
 
@@ -21,13 +21,17 @@ import {
  * With the `address` option, the point also fills itself from address fields the document already
  * has.
  */
+const isAdminUser: FieldAccess = ({ req }) =>
+  Boolean(req.user && req.user.collection === req.payload.config.admin.user)
+
 export const geocodingField = (config: GeoCodingFieldConfig): Field => {
   const names = fieldNames(config.pointField.name)
 
   const metaField: Field = {
     name: names.meta,
     type: 'json',
-    access: config.locationMetaOverride?.access ?? {},
+    // The meta describes the point, so writing it needs the point's access unless overridden.
+    access: config.locationMetaOverride?.access ?? config.pointField.access ?? {},
     admin: {
       // overridable props:
       readOnly: true,
@@ -84,8 +88,10 @@ export const geocodingField = (config: GeoCodingFieldConfig): Field => {
   const addressField: Field = {
     name: names.address,
     type: 'text',
-    // Writing an address sets the point, so it is allowed exactly when setting the point is.
-    access: config.pointField.access,
+    // Writing an address sets the point, so it is allowed exactly when setting the point is. Without
+    // point access, only users of the admin user collection may geocode: each address is a paid
+    // provider call, which a public create (e.g. a contact form) must not trigger.
+    access: config.pointField.access ?? { create: isAdminUser, update: isAdminUser },
     admin: {
       description: `Write an address here to set ${names.point} on save (geocoded, then cleared). Fails the save with the reason when the address cannot be geocoded.`,
       hidden: true,

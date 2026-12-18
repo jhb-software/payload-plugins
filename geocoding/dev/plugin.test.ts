@@ -309,6 +309,47 @@ describe('An address sent in {name}_address', () => {
     expect(urls).toHaveLength(0)
   })
 
+  test('ignores an address anonymous callers send, so a public form cannot spend the quota', async () => {
+    const urls = stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
+
+    const spot = await payload.create({
+      collection: 'spots',
+      data: { name: 'Suggested', location_address: 'Alexanderplatz 1, Berlin' },
+      overrideAccess: false,
+    })
+
+    expect(spot.location).toBeFalsy()
+    expect(urls).toHaveLength(0)
+  })
+
+  test('geocodes an address an admin user sends through the access-checked API', async () => {
+    stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
+
+    const spot = await payload.create({
+      collection: 'spots',
+      data: { name: 'Admin', location_address: 'Alexanderplatz 1, Berlin' },
+      overrideAccess: false,
+      user: { id: 1, collection: 'users' } as never,
+    })
+
+    expect(spot.location).toEqual([13.4132, 52.5219])
+  })
+
+  test('refuses place details from a caller who may not set the point', async () => {
+    const page = await payload.create({
+      collection: 'pages',
+      data: {
+        lockedLocation_meta: { name: 'Fake', formattedAddress: 'Fake', placeId: 'x', types: [] },
+        title: 'Locked',
+        ...requiredFields,
+      },
+      overrideAccess: false,
+      user: { id: 1, collection: 'users' } as never,
+    })
+
+    expect(page.lockedLocation_meta).toBeFalsy()
+  })
+
   test('replacing the point through the API clears the place that described the old one', async () => {
     stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
     const page = await payload.create({
@@ -423,13 +464,18 @@ describe('A point filled from the document address (address option)', () => {
     await expectFieldError(createVenue(berlin), /only approximate.*needs interpolated/)
   })
 
-  test('refuses the save with the reason when Google is unreachable', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'))
+  test('refuses rather than store a lower-ranked place when the best match is too imprecise', async () => {
+    stubGoogle(() => ({ results: [BERLIN_CITY, MARIENPLATZ], status: 'OK' }))
 
-    await expectFieldError(
-      createVenue(berlin),
-      /Google could not be reached \(fetch failed\)\. Retry later/,
-    )
+    await expectFieldError(createVenue(berlin), /best match "Berlin, Germany" is only approximate/)
+  })
+
+  test('refuses the save when Google is unreachable, logging the cause for the server only', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'))
+    const logged = vi.spyOn(payload.logger, 'error')
+
+    await expectFieldError(createVenue(berlin), /Google could not be reached\. Retry later/)
+    expect(JSON.stringify(logged.mock.calls)).toContain('fetch failed')
   })
 
   test('re-geocodes when only the country changes', async () => {

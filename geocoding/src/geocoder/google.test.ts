@@ -35,13 +35,18 @@ describe('Google geocoder', () => {
     })
   })
 
-  test('passes on why Google refused the key, and how to fix it', async () => {
-    answer({ error_message: 'The provided API key is invalid. ', status: 'REQUEST_DENIED' })
+  test("says how to fix a refused key, keeping Google's message (which can name the server IP) for the logs", async () => {
+    answer({
+      error_message:
+        'This IP, site or mobile application is not authorized. Request received from IP address 203.0.113.7',
+      status: 'REQUEST_DENIED',
+    })
     const outcome = await geocoder({ address: 'Berlin' })
     expect(outcome).toMatchObject({ ok: false, reason: 'denied' })
     expect(!outcome.ok && outcome.message).toBe(
-      'Google answered REQUEST_DENIED: The provided API key is invalid. Google refused the API key. Use a key with the Geocoding API enabled that is not restricted by HTTP referrer (server-side requests send no referrer), e.g. via the plugin option `googleServerApiKey`.',
+      'Google answered REQUEST_DENIED. Google refused the API key. Use a key with the Geocoding API enabled that is not restricted by HTTP referrer (server-side requests send no referrer), e.g. via the plugin option `googleServerApiKey`.',
     )
+    expect(!outcome.ok && outcome.detail).toContain('203.0.113.7')
   })
 
   test('tells an exhausted quota apart from a refused key', async () => {

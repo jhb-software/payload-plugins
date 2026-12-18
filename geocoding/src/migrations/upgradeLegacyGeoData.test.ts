@@ -103,6 +103,15 @@ describe('upgradeLegacyGeoData', () => {
     })
   })
 
+  test('keeps a stored "__proto__" key of user JSON next to converted geodata', () => {
+    const stored = JSON.parse('{"__proto__": {"x": 1}, "n_googlePlacesData": null}')
+
+    const upgraded = upgradeLegacyGeoData(stored)
+
+    expect(Object.keys(upgraded)).toEqual(['__proto__', 'n_meta'])
+    expect(({} as Record<string, unknown>).x).toBeUndefined()
+  })
+
   test('leaves already upgraded documents untouched', () => {
     const upgraded = { geoLocation_meta: meta, list: [{ a: 1 }] }
     expect(upgradeLegacyGeoData(upgraded)).toBe(upgraded)

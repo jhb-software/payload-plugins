@@ -114,6 +114,8 @@ With `address`, a required point is enforced by the plugin rather than Payload, 
 
 When the address of a geocoded point changes to one that cannot be geocoded, the save is refused even for an optional point, since the stored pin belongs to the old address. Correct the address, or set or clear the coordinates in the same save.
 
+The `address` option geocodes whatever address a save holds, whoever saves it. On a collection anyone may create, rate-limit creates or use the `{name}_address` field instead, which only admin users may write by default.
+
 ## Usage with AI agents and the API
 
 The admin autocomplete needs a browser. Agents and API clients have three server-side ways in.
@@ -127,7 +129,7 @@ POST /api/pages
 { "title": "My Page", "location_address": "Alexanderplatz 1, 10178 Berlin" }
 ```
 
-Include the city and country in the address, or set the field's `country` option. This is an explicit request, so it replaces the point, and a failed lookup refuses the save, drafts included, whether or not the point is required. Writing it needs the same field access as writing the point. The error names the reason and what to do:
+Include the city and country in the address, or set the field's `country` option. This is an explicit request, so it replaces the point, and a failed lookup refuses the save, drafts included, whether or not the point is required. Writing it needs the point field's `access`; without one, only users of the admin user collection may write it, and an address anyone else sends is ignored, so a publicly creatable collection (e.g. a contact form) cannot spend the provider quota. The error names the reason and what to do:
 
 ```json
 {
@@ -186,11 +188,11 @@ if (outcome.ok) {
 }
 ```
 
-Identical queries within one request share one provider call.
+Identical queries within one request share one provider call. One request geocodes at most 25 different addresses, each at most 300 characters long; beyond that `geocode()` answers `quota` or `invalid_request` without calling the provider. A failure message never contains what the provider or a throwing geocoder said (which can name the server's IP address): that is logged with `payload.logger.error` instead.
 
 ### Other providers
 
-Any function of type `Geocoder` replaces Google for server-side geocoding. It answers `{ ok: true, results }` or `{ ok: false, reason, message }`:
+Any function of type `Geocoder` replaces Google for server-side geocoding. It answers `{ ok: true, results }` or `{ ok: false, reason, message, detail? }`, where `message` is shown to the caller and the optional `detail` is only logged:
 
 ```ts
 import type { Geocoder } from '@jhb.software/payload-geocoding-plugin'

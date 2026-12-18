@@ -59,6 +59,9 @@ export const Venues: CollectionConfig = {
  */
 export const Spots: CollectionConfig = {
   slug: 'spots',
+  // Anyone may suggest a spot, e.g. from a public form: `location_address` still needs an admin
+  // user, so anonymous requests cannot spend the geocoding quota through it.
+  access: { create: () => true, read: () => true },
   fields: [
     { name: 'name', type: 'text' },
     { name: 'street', type: 'text' },

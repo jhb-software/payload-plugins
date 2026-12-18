@@ -109,9 +109,10 @@ async function geocodeTo(
     return onFailure(`Could not geocode "${query.address}": ${outcome.message}`, outcome.reason)
   }
   const minPrecision = config.minPrecision ?? 'approximate'
-  const result = outcome.results.find((candidate) => meetsPrecision(candidate, minPrecision))
-  if (!result) {
-    const best = outcome.results[0]
+  // Only the best match counts: a lower-ranked one that is more precise may be another place.
+  const [result] = outcome.results
+  if (!meetsPrecision(result, minPrecision)) {
+    const best = result
     return onFailure(
       `Could not geocode "${query.address}" exactly enough: the best match "${best.formattedAddress}" is ${best.partialMatch ? 'a partial match' : `only ${best.precision}`}, and this field needs ${minPrecision}. Add the house number or postal code, or set the coordinates directly.`,
       'imprecise',

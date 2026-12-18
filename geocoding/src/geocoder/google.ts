@@ -48,8 +48,8 @@ const HINT: Record<GeocodeFailureReason, string> = {
   unavailable: 'Retry later.',
 }
 
-function failure(reason: GeocodeFailureReason, detail: string): GeocodeOutcome {
-  return { message: `${detail} ${HINT[reason]}`.trim(), ok: false, reason }
+function failure(reason: GeocodeFailureReason, summary: string, detail?: string): GeocodeOutcome {
+  return { detail, message: `${summary} ${HINT[reason]}`.trim(), ok: false, reason }
 }
 
 function toResult(result: GoogleResult): GeocodingResult {
@@ -108,7 +108,7 @@ export function createGoogleGeocoder(options: { apiKey: string; timeoutMs?: numb
         return failure('unavailable', `Google did not answer within ${timeoutMs / 1000} s.`)
       }
       const detail = error instanceof Error ? error.message : String(error)
-      return failure('unavailable', `Google could not be reached (${detail}).`)
+      return failure('unavailable', 'Google could not be reached.', detail)
     }
 
     if (body.status === 'OK' && body.results && body.results.length > 0) {
@@ -116,10 +116,10 @@ export function createGoogleGeocoder(options: { apiKey: string; timeoutMs?: numb
     }
 
     const reason = FAILURE[body.status] ?? 'unavailable'
-    const detail =
+    const summary =
       reason === 'no_results'
         ? `No place matches "${query.address}"${query.country ? ` in ${query.country}` : ''}.`
-        : `Google answered ${body.status}${body.error_message ? `: ${body.error_message.replace(/[.\s]+$/, '')}` : ''}.`
-    return failure(reason, detail)
+        : `Google answered ${body.status}.`
+    return failure(reason, summary, body.error_message)
   }
 }

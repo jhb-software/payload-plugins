@@ -114,7 +114,13 @@ export function upgradeLegacyGeoData<T>(value: T): T {
     }
     const upgraded = upgradeLegacyGeoData(child)
     changed ||= upgraded !== child
-    next[key] = upgraded
+    // defineProperty keeps a stored "__proto__" key as data instead of setting the prototype.
+    Object.defineProperty(next, key, {
+      configurable: true,
+      enumerable: true,
+      value: upgraded,
+      writable: true,
+    })
   }
   // After the other keys, so an empty `_meta` (saved before the migration ran) is filled in.
   for (const key of legacyKeys) {
