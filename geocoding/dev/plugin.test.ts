@@ -113,7 +113,7 @@ describe('Geocoding plugin field structure', () => {
     expect(page.location_meta).toEqual(meta)
   })
 
-  test('creates a page with only the required fields', async () => {
+  test('leaves an optional point empty when a document sends none', async () => {
     const page = await payload.create({
       collection: 'pages',
       data: {
@@ -1009,8 +1009,6 @@ const deleteAllCollections = async (
   const collections = (await config).collections?.filter((c) => !except.includes(c.slug)) ?? []
 
   for (const collection of collections) {
-    if (!except.includes(collection.slug)) {
-      await deleteCollection(collection.slug)
-    }
+    await deleteCollection(collection.slug)
   }
 }

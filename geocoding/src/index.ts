@@ -1,7 +1,6 @@
 export { geocodingField } from './fields/geocodingField.js'
 export { geocode } from './geocode.js'
 export { createGoogleGeocoder } from './geocoder/google.js'
-export { meetsPrecision } from './geocoder/precision.js'
 export type {
   GeocodeFailureReason,
   GeocodeOutcome,

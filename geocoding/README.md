@@ -39,7 +39,7 @@ plugins: [
    - a **browser key** (`googleMapsApiKey`) restricted by HTTP referrer to your admin domain, since it is sent to the browser
    - a **server key** (`googleServerApiKey`) restricted by IP address or to the Geocoding API. Google refuses referrer-restricted keys for server-side requests, which send no referrer.
 
-The server key is never sent to the browser. There is no fallback from the server key to the browser key, since Google refuses a referrer-restricted key for server-side requests.
+The server key is never sent to the browser, and server-side geocoding never falls back to the browser key.
 
 ## Storing geocoding results
 

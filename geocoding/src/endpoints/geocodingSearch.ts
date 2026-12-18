@@ -1,5 +1,6 @@
 import type { Endpoint } from 'payload'
 
+import type { GeocodeFailureReason } from '../geocoder/types.js'
 import type { GeocodingEndpointAccess } from '../types/GeoCodingPluginConfig.js'
 
 import { PLUGIN_SLUG } from '../constants.js'
@@ -8,11 +9,10 @@ import { geocode } from '../geocode.js'
 const STATUS = {
   denied: 502,
   invalid_request: 400,
-  no_results: 200,
   not_configured: 501,
   quota: 503,
   unavailable: 503,
-} as const
+} satisfies Record<Exclude<GeocodeFailureReason, 'no_results'>, number>
 
 const USAGE =
   'Send the address as `q`, e.g. GET /api/geocoding/search?q=Alexanderplatz+1,+Berlin&country=DE. `country` (ISO 3166-1 alpha-2) and `language` are optional.'
@@ -43,7 +43,7 @@ export const createGeocodingSearchEndpoint = (options: {
           )
     }
 
-    const params = new URL(req.url ?? '', 'http://localhost').searchParams
+    const params = req.searchParams
     const address = params.get('q')?.trim()
     if (!address) {
       return Response.json(

@@ -7,6 +7,8 @@ import type {
   GeocodingResult,
 } from './types.js'
 
+import { NO_RESULTS_HINT } from '../constants.js'
+
 const ENDPOINT = 'https://maps.googleapis.com/maps/api/geocode/json'
 
 type GoogleResult = {
@@ -42,7 +44,7 @@ const HINT: Record<GeocodeFailureReason, string> = {
   denied:
     'Google refused the API key. Use a key with the Geocoding API enabled that is not restricted by HTTP referrer (server-side requests send no referrer), e.g. via the plugin option `googleServerApiKey`.',
   invalid_request: 'Send a non-empty address.',
-  no_results: 'Check the spelling, or add the postal code, city or country.',
+  no_results: NO_RESULTS_HINT,
   not_configured: '',
   quota: 'The Google API key is over its quota. Retry later or raise the quota.',
   unavailable: 'Retry later.',

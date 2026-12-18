@@ -2,7 +2,7 @@ import type { PayloadRequest } from 'payload'
 
 import type { GeocodeOutcome, GeocodeQuery, Geocoder } from './geocoder/types.js'
 
-import { PLUGIN_SLUG } from './constants.js'
+import { NO_RESULTS_HINT, PLUGIN_SLUG } from './constants.js'
 import { getPluginCustom } from './pluginCustom.js'
 
 const NOT_CONFIGURED: GeocodeOutcome = {
@@ -107,7 +107,7 @@ async function settle(
     return outcome.results.length > 0
       ? outcome
       : {
-          message: `No place matches "${query.address}". Check the spelling, or add the postal code, city or country.`,
+          message: `No place matches "${query.address}". ${NO_RESULTS_HINT}`,
           ok: false,
           reason: 'no_results',
         }

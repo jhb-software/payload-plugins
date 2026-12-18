@@ -20,3 +20,6 @@ export function fieldNames(pointFieldName: string) {
     point: pointFieldName,
   }
 }
+
+/** What to try when an address matches no place. */
+export const NO_RESULTS_HINT = 'Check the spelling, or add the postal code, city or country.'
