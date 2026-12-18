@@ -135,4 +135,28 @@ describe('DeploymentStatusPoller', () => {
 
     expect(fetch).toHaveBeenCalledWith('/api/vercel-deployments', expect.anything())
   })
+
+  it('stops polling the deployment once Vercel blocks it', async () => {
+    vi.mocked(fetch).mockResolvedValue(mockFetchResponse(buildingDeploymentsResponse))
+    render(
+      <DeploymentStatusPoller>
+        <div />
+      </DeploymentStatusPoller>,
+    )
+    await flushPolling()
+
+    vi.mocked(fetch).mockResolvedValue(mockFetchResponse({ id: 'dpl-2', status: 'BLOCKED' }))
+    await vi.advanceTimersByTimeAsync(5 * 1000)
+    await flushPolling()
+
+    vi.mocked(fetch).mockClear()
+    vi.mocked(fetch).mockResolvedValue(mockFetchResponse(idleDeploymentsResponse))
+    await vi.advanceTimersByTimeAsync(30 * 1000)
+    await flushPolling()
+
+    expect(fetch).not.toHaveBeenCalledWith(
+      expect.stringContaining('/api/vercel-deployments?id=dpl-2'),
+      expect.anything(),
+    )
+  })
 })

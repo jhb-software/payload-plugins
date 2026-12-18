@@ -17,6 +17,7 @@ export const de: GenericTranslationsObject = {
     deploymentInfoWebsite: 'Website',
 
     // Vercel Deployment Status
+    vercelDeploymentStatusBlocked: 'Blockiert',
     vercelDeploymentStatusBuilding: 'Wird gebaut',
     vercelDeploymentStatusCanceled: 'Abgebrochen',
     vercelDeploymentStatusDeleted: 'Gelöscht',

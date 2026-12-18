@@ -13,7 +13,7 @@
 - feat: add the `googleServerApiKey` option, required for server-side geocoding since Google refuses the referrer-restricted browser key there; without `googleMapsApiKey` the field shows the stored place read-only instead of the address search
 - **BREAKING**: `_meta` (and `_address`) are localized when the point field is localized, so a localized point's place is stored per locale; on such fields the stored meta reads as empty until each locale is saved again
 - fix: accept any React `^19.2.0` as a peer dependency instead of exactly `19.3.0`, which caused install warnings in projects on other 19.x versions
-- **BREAKING**: require Payload `^3.93.0`
+- **BREAKING**: require Payload `^3.95.0`
 
 ## 0.2.2
 

@@ -12,6 +12,13 @@ import { PLUGIN_SLUG } from '../constants.js'
 const IDLE_INTERVAL = 2 * 60 * 1000 // 2 minutes
 const ACTIVE_INTERVAL = 5 * 1000 // 5 seconds
 
+/** States of a deployment that is still on its way to a final state. */
+const IN_PROGRESS_STATES: ReadonlySet<string> = new Set<VercelDeployment['status']>([
+  'BUILDING',
+  'INITIALIZING',
+  'QUEUED',
+])
+
 type PollerContextValue = {
   /** Notify the poller that a build was triggered with the given deployment ID */
   notifyBuildTriggered: (deploymentId: string) => void
@@ -80,12 +87,9 @@ export const DeploymentStatusPoller: React.FC<{ children: React.ReactNode }> = (
       const deployment: { id: string; status: VercelDeployment['status'] } =
         JSON.parse(responseText)
 
-      if (
-        deployment.status === 'READY' ||
-        deployment.status === 'ERROR' ||
-        deployment.status === 'CANCELED'
-      ) {
-        // Build finished — switch back to idle polling
+      if (typeof deployment.status === 'string' && !IN_PROGRESS_STATES.has(deployment.status)) {
+        // Build reached a final state (ready, failed, canceled, blocked, …) — switch back
+        // to idle polling
         activeDeploymentIdRef.current = null
         setIsBuilding(false)
       }
@@ -114,9 +118,7 @@ export const DeploymentStatusPoller: React.FC<{ children: React.ReactNode }> = (
       if (
         data.latestDeployment &&
         data.latestDeployment.uid !== data.lastReadyDeployment?.uid &&
-        (data.latestDeployment.status === 'BUILDING' ||
-          data.latestDeployment.status === 'INITIALIZING' ||
-          data.latestDeployment.status === 'QUEUED')
+        IN_PROGRESS_STATES.has(data.latestDeployment.status)
       ) {
         // External build detected — switch to active polling
         activeDeploymentIdRef.current = data.latestDeployment.uid
