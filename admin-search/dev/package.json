@@ -19,21 +19,21 @@
   },
   "dependencies": {
     "@jhb.software/payload-admin-search": "workspace:*",
-    "@payloadcms/db-mongodb": "^3.95.0",
-    "@payloadcms/next": "^3.95.0",
-    "@payloadcms/plugin-multi-tenant": "^3.95.0",
-    "@payloadcms/plugin-search": "^3.95.0",
-    "@payloadcms/richtext-lexical": "^3.95.0",
-    "@payloadcms/translations": "^3.95.0",
-    "@payloadcms/ui": "^3.95.0",
-    "next": "16.5.1",
-    "payload": "^3.95.0",
+    "@payloadcms/db-mongodb": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/plugin-multi-tenant": "^3.97.0",
+    "@payloadcms/plugin-search": "^3.97.0",
+    "@payloadcms/richtext-lexical": "^3.97.0",
+    "@payloadcms/translations": "^3.97.0",
+    "@payloadcms/ui": "^3.97.0",
+    "next": "16.5.3",
+    "payload": "^3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "engines": {
     "node": ">=22.12.0"

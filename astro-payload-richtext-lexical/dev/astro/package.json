@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@jhb.software/astro-payload-richtext-lexical": "workspace:*",
-    "@payloadcms/live-preview": "^3.95.0",
-    "astro": "^7.5.0"
+    "@payloadcms/live-preview": "^3.97.0",
+    "astro": "^7.5.2"
   },
   "engines": {
     "node": ">=22.12.0"
