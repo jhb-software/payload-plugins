@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0-beta.0
 
 - **BREAKING**: Replaced `react-google-places-autocomplete` with the Google Maps Places API (New) `AutocompleteSuggestion` API, which resolves the deprecation warning for `google.maps.places.AutocompleteService` (deprecated as of March 2025) and removes the `react-google-places-autocomplete` dependency. Enable the **Places API (New)** in your Google Cloud project: https://console.developers.google.com/apis/api/places.googleapis.com/overview
 - **BREAKING**: The `_googlePlacesData` JSON field has been renamed to `_meta` and now stores a flat `{ name, formattedAddress, placeId, types }` object. On MongoDB, run the exported `migrateGeocodingDataToV03(payload)` in a migration to convert stored documents, versions and globals; on Postgres or SQLite, convert the column with `upgradeLegacyGeoData` in a Payload migration before the old column is dropped.
