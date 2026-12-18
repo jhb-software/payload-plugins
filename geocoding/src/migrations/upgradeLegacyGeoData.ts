@@ -37,6 +37,54 @@ export function toLocationMeta(legacy: unknown): LocationMeta | null {
   }
 }
 
+type Coordinates = [number, number]
+
+/** The coordinates of a point as stored (GeoJSON) or as the API returns it (`[lng, lat]`). */
+function coordinatesOf(point: unknown): Coordinates | undefined {
+  const coordinates = Array.isArray(point)
+    ? point
+    : (point as { coordinates?: unknown } | null)?.coordinates
+  return Array.isArray(coordinates) &&
+    coordinates.length === 2 &&
+    coordinates.every((n) => typeof n === 'number')
+    ? (coordinates as Coordinates)
+    : undefined
+}
+
+/** The point per locale when the point is localized, i.e. stored as `{ [locale]: point }`. */
+function pointsByLocale(point: unknown): Record<string, unknown> | undefined {
+  if (!point || typeof point !== 'object' || Array.isArray(point) || 'coordinates' in point) {
+    return undefined
+  }
+  const entries = Object.values(point)
+  return entries.length > 0 && entries.every((p) => p == null || coordinatesOf(p))
+    ? (point as Record<string, unknown>)
+    : undefined
+}
+
+/**
+ * The 0.3 meta for one legacy value. 0.2.x stored one place for all locales, while 0.3 localizes
+ * the meta along with the point: a localized point gets the place in each locale that has the
+ * point, unless the locales hold different points, when it is unknown which one the place
+ * describes. A meta written after the 0.3 deploy is kept.
+ */
+function upgradedMeta(container: Record<string, unknown>, legacyKey: string, existing: unknown) {
+  const meta = toLocationMeta(container[legacyKey])
+  const byLocale = pointsByLocale(container[legacyKey.slice(0, -LEGACY_SUFFIX.length)])
+  if (!byLocale) {
+    return existing ?? meta
+  }
+  const located = Object.entries(byLocale).filter(([, point]) => coordinatesOf(point))
+  const places = new Set(located.map(([, point]) => JSON.stringify(coordinatesOf(point))))
+  const upgraded: Record<string, unknown> = { ...(existing as null | Record<string, unknown>) }
+  if (meta && places.size === 1) {
+    for (const [locale] of located) {
+      upgraded[locale] ??= meta
+    }
+  }
+  return Object.keys(upgraded).length > 0 ? upgraded : null
+}
+
 /**
  * Returns a copy of a stored document (or any nested value) with every `{name}_googlePlacesData`
  * key, at any depth (groups, arrays, blocks, Lexical blocks, versions), replaced by `{name}_meta`
@@ -71,9 +119,7 @@ export function upgradeLegacyGeoData<T>(value: T): T {
   for (const key of legacyKeys) {
     changed = true
     const metaKey = key.slice(0, -LEGACY_SUFFIX.length) + META_SUFFIX
-    if (next[metaKey] == null) {
-      next[metaKey] = toLocationMeta((value as Record<string, unknown>)[key])
-    }
+    next[metaKey] = upgradedMeta(value as Record<string, unknown>, key, next[metaKey])
   }
   return (changed ? next : value) as T
 }
@@ -121,32 +167,30 @@ export async function migrateGeocodingDataToV03(
   let migrated = 0
   for (const collection of nativeCollections(payload.db)) {
     for await (const doc of collection.find({})) {
+      const upgraded = upgradeLegacyGeoData(doc)
+      if (upgraded === doc) {
+        continue
+      }
       const set: Record<string, unknown> = {}
       const unset: Record<string, ''> = {}
-      for (const [key, value] of Object.entries(doc)) {
-        if (key.endsWith(LEGACY_SUFFIX)) {
+      for (const [key, value] of Object.entries(upgraded)) {
+        if (value !== doc[key]) {
+          set[key] = value
+        }
+      }
+      for (const key of Object.keys(doc)) {
+        if (!(key in upgraded)) {
           unset[key] = ''
-          const metaKey = key.slice(0, -LEGACY_SUFFIX.length) + META_SUFFIX
-          if (doc[metaKey] == null) {
-            set[metaKey] = toLocationMeta(value)
-          }
-          continue
-        }
-        const upgraded = upgradeLegacyGeoData(value)
-        if (upgraded !== value) {
-          set[key] = upgraded
         }
       }
-      if (Object.keys(set).length > 0 || Object.keys(unset).length > 0) {
-        await collection.updateOne(
-          { _id: doc._id },
-          {
-            ...(Object.keys(set).length > 0 && { $set: set }),
-            ...(Object.keys(unset).length > 0 && { $unset: unset }),
-          },
-        )
-        migrated++
-      }
+      await collection.updateOne(
+        { _id: doc._id },
+        {
+          ...(Object.keys(set).length > 0 && { $set: set }),
+          ...(Object.keys(unset).length > 0 && { $unset: unset }),
+        },
+      )
+      migrated++
     }
   }
   return { migrated }

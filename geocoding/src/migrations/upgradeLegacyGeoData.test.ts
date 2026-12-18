@@ -50,6 +50,59 @@ describe('upgradeLegacyGeoData', () => {
     ).toEqual({ geoLocation_meta: meta })
   })
 
+  describe('a localized point', () => {
+    const at = (lng: number, lat: number) => ({ type: 'Point', coordinates: [lng, lat] })
+
+    test('stores the place in every locale whose point it describes', () => {
+      const geoLocation = { de: at(13.37, 52.51), en: at(13.37, 52.51) }
+
+      expect(upgradeLegacyGeoData({ geoLocation, geoLocation_googlePlacesData: legacy })).toEqual({
+        geoLocation,
+        geoLocation_meta: { de: meta, en: meta },
+      })
+    })
+
+    test('leaves locales without a point without a place', () => {
+      const geoLocation = { de: at(13.37, 52.51), en: null }
+
+      expect(upgradeLegacyGeoData({ geoLocation, geoLocation_googlePlacesData: legacy })).toEqual({
+        geoLocation,
+        geoLocation_meta: { de: meta },
+      })
+    })
+
+    test('stores no place when the locales point to different places, since 0.2 kept only one', () => {
+      const geoLocation = { de: at(13.37, 52.51), en: at(11.57, 48.13) }
+
+      expect(upgradeLegacyGeoData({ geoLocation, geoLocation_googlePlacesData: legacy })).toEqual({
+        geoLocation,
+        geoLocation_meta: null,
+      })
+    })
+
+    test('reads points in the API shape too, for hand-written SQL migrations', () => {
+      const geoLocation = { de: [13.37, 52.51], en: [13.37, 52.51] }
+
+      expect(upgradeLegacyGeoData({ geoLocation, geoLocation_googlePlacesData: legacy })).toEqual({
+        geoLocation,
+        geoLocation_meta: { de: meta, en: meta },
+      })
+    })
+
+    test('keeps a place a locale received after the 0.3 deploy', () => {
+      const geoLocation = { de: at(13.37, 52.51), en: at(13.37, 52.51) }
+      const newer = { ...meta, name: 'Newer' }
+
+      expect(
+        upgradeLegacyGeoData({
+          geoLocation,
+          geoLocation_googlePlacesData: legacy,
+          geoLocation_meta: { en: newer },
+        }),
+      ).toEqual({ geoLocation, geoLocation_meta: { de: meta, en: newer } })
+    })
+  })
+
   test('leaves already upgraded documents untouched', () => {
     const upgraded = { geoLocation_meta: meta, list: [{ a: 1 }] }
     expect(upgradeLegacyGeoData(upgraded)).toBe(upgraded)

@@ -218,6 +218,8 @@ export async function up({ payload }: MigrateUpArgs) {
 }
 ```
 
+0.2 stored one place for all locales. For a localized point, the migration stores it in every locale that has the point, and stores none when the locales hold different points, since it is unknown which one it describes; the coordinates are kept either way.
+
 On Postgres or SQLite, write a migration that reads each `*_google_places_data` column, converts it with `upgradeLegacyGeoData`, and writes it to the new `*_meta` column before the old one is dropped.
 
 Add a server key as `googleServerApiKey` to use server-side geocoding.
