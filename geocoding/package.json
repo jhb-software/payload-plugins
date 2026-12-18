@@ -1,6 +1,6 @@
 {
   "name": "@jhb.software/payload-geocoding-plugin",
-  "version": "0.2.2",
+  "version": "0.3.0-beta.0",
   "description": "Geocoding field plugin for Payload CMS",
   "author": "JHB Software",
   "license": "MIT",
