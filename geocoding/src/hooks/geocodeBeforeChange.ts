@@ -57,11 +57,11 @@ function samePoint(a: null | Point, b: null | Point): boolean {
   return a === b || (a !== null && b !== null && a[0] === b[0] && a[1] === b[1])
 }
 
+/** Whether two queries ask for the same place (the language only changes how it is named). */
 function sameQuery(a: GeocodeQuery | undefined, b: GeocodeQuery | undefined): boolean {
   return (
     a?.address === b?.address &&
-    (a?.country ?? '').toUpperCase() === (b?.country ?? '').toUpperCase() &&
-    a?.language === b?.language
+    (a?.country ?? '').toUpperCase() === (b?.country ?? '').toUpperCase()
   )
 }
 
@@ -86,14 +86,20 @@ function countryFor(config: GeoCodingFieldConfig, args: GeocodingAddressArgs): s
   return typeof config.country === 'function' ? config.country(args) : config.country
 }
 
-function toMeta(result: GeocodingResult, query: GeocodeQuery): LocationMeta {
+function toMeta(
+  result: GeocodingResult,
+  query: GeocodeQuery,
+  source: LocationMeta['source'],
+): LocationMeta {
   return {
     name: result.name,
+    ...(query.country && { country: query.country.toUpperCase() }),
     formattedAddress: result.formattedAddress,
     partialMatch: result.partialMatch,
     placeId: result.placeId,
     precision: result.precision,
     query: query.address,
+    source,
     types: result.types,
   }
 }
@@ -102,6 +108,7 @@ async function geocodeTo(
   req: PayloadRequest,
   query: GeocodeQuery,
   config: GeoCodingFieldConfig,
+  source: LocationMeta['source'],
   onFailure: (error: string, reason: 'imprecise' | GeocodeFailureReason) => Resolution,
 ): Promise<Resolution> {
   const outcome = await geocode({ req, ...query })
@@ -117,7 +124,7 @@ async function geocodeTo(
       'imprecise',
     )
   }
-  return { meta: toMeta(result, query), point: [result.location.lng, result.location.lat] }
+  return { meta: toMeta(result, query, source), point: [result.location.lng, result.location.lat] }
 }
 
 /** Decides, once per field and sibling data object, whether and what to geocode. */
@@ -160,7 +167,7 @@ async function resolve(args: HookArgs, config: GeoCodingFieldConfig): Promise<Re
       country: derive(current)?.country ?? countryFor(config, current),
       language,
     }
-    return geocodeTo(args.req, query, config, (error) => ({ error, fatal: true }))
+    return geocodeTo(args.req, query, config, 'explicit', (error) => ({ error, fatal: true }))
   }
 
   if (!config.address || isAutosave(args.req)) {
@@ -180,33 +187,47 @@ async function resolve(args: HookArgs, config: GeoCodingFieldConfig): Promise<Re
     return KEEP
   }
   const query = { language, ...derived }
-  const previousQuery =
-    args.operation === 'update'
-      ? derive({ data: asRecord(args.originalDoc), req: args.req, siblingData: previous })
-      : undefined
-  if (previousQuery) {
-    previousQuery.language ??= language
+  const previousMeta = asRecord(previous[names.meta])
+  let stale: boolean
+  if (previousMeta.source === 'derived') {
+    // Compare with what was geocoded, not with the previous version: an autosave or a failed
+    // attempt may have stored the new address already.
+    stale = !sameQuery(query, {
+      address: String(previousMeta.query),
+      country: typeof previousMeta.country === 'string' ? previousMeta.country : undefined,
+    })
+  } else if (previousMeta.source === 'explicit') {
+    // A point from `{name}_address` stays until the address fields themselves change.
+    const previousQuery =
+      args.operation === 'update'
+        ? derive({ data: asRecord(args.originalDoc), req: args.req, siblingData: previous })
+        : undefined
+    stale = !sameQuery(query, previousQuery)
+  } else {
+    // Entered or picked: someone chose this point.
+    stale = false
   }
-  const addressChanged = !sameQuery(query, previousQuery)
 
-  const geocodedBefore = typeof asRecord(previous[names.meta]).query === 'string'
   // An empty point is filled on every save that is not an autosave: autosaves store the address
   // without geocoding it, and a failure (an outage, a quota) must not stop later saves from trying.
-  // A set point is refreshed only when the geocoder set it and its address changed.
-  const shouldGeocode = point === null || (geocodedBefore && addressChanged)
-  if (!shouldGeocode) {
+  if (point !== null && !stale) {
     return KEEP
   }
 
-  return geocodeTo(args.req, query, config, (error, reason) => {
+  return geocodeTo(args.req, query, config, 'derived', (error, reason) => {
     const transient = reason === 'unavailable' || reason === 'quota' || reason === 'denied'
-    const fatal = config.pointField.required === true && !isDraftSave(args)
     if (point === null) {
-      return { error, fatal, meta: null, point: null }
+      return {
+        error,
+        fatal: config.pointField.required === true && !isDraftSave(args),
+        meta: null,
+        point: null,
+      }
     }
-    // A temporary failure keeps the pin for the next save to refresh.
+    // A temporary failure keeps the pin, and its meta still names the address it was geocoded
+    // from, so the next save tries again.
     if (transient) {
-      return { error, fatal }
+      return { error }
     }
     // A definite failure (no match, too imprecise) leaves a pin that belongs to the old address.
     // Refuse rather than silently keep or drop it: the caller fixes the address, or sets or

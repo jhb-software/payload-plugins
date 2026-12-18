@@ -199,6 +199,7 @@ describe('An address sent in {name}_address', () => {
       partialMatch: false,
       precision: 'exact',
       query: 'Alexanderplatz 1, Berlin',
+      source: 'explicit',
       types: ['street_address'],
     })
     const stored = await payload.findByID({ collection: 'pages', id: page.id })
@@ -554,6 +555,52 @@ describe('A point filled from the document address (address option)', () => {
     expect(draft.coordinates).toEqual([13.4132, 52.5219])
   })
 
+  test('re-geocodes on publish an address change the admin panel autosaved', async () => {
+    stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ, Marienplatz: MARIENPLATZ }))
+    const venue = await createVenue(berlin)
+    const autosaveReq = await createLocalReq({}, payload)
+    autosaveReq.query = { autosave: 'true' }
+    await payload.update({
+      collection: 'venues',
+      id: venue.id,
+      data: { street: 'Marienplatz 1', postalCode: '80331', city: 'München' },
+      draft: true,
+      req: autosaveReq,
+    })
+
+    const published = await payload.update({
+      collection: 'venues',
+      id: venue.id,
+      data: { _status: 'published' },
+    })
+
+    expect(published.coordinates).toEqual([11.5755, 48.1374])
+    expect(published.coordinates_meta?.formattedAddress).toBe(MARIENPLATZ.formatted_address)
+  })
+
+  test('publishes with the stored pin while Google is down, and refreshes it on the next save', async () => {
+    stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
+    const venue = await createVenue(berlin)
+    vi.restoreAllMocks()
+    stubGoogle(() => ({ status: 'OVER_QUERY_LIMIT' }))
+
+    const published = await payload.update({
+      collection: 'venues',
+      id: venue.id,
+      data: { street: 'Marienplatz 1', postalCode: '80331', city: 'München' },
+    })
+    expect(published.coordinates).toEqual([13.4132, 52.5219])
+
+    vi.restoreAllMocks()
+    stubGoogle(byAddress({ Marienplatz: MARIENPLATZ }))
+    const refreshed = await payload.update({
+      collection: 'venues',
+      id: venue.id,
+      data: { name: 'Renamed' },
+    })
+    expect(refreshed.coordinates).toEqual([11.5755, 48.1374])
+  })
+
   test('restricts an address sent in {name}_address to the country of the document', async () => {
     const urls = stubGoogle(byAddress({ Adlon: ALEXANDERPLATZ }))
 
@@ -621,6 +668,31 @@ describe('An optional point filled from the document address', () => {
     const stored = await payload.findByID({ collection: 'spots', id: spot.id })
     expect(stored.location).toEqual([13.4132, 52.5219])
     expect(stored.street).toBe('Alexanderplatz 1')
+  })
+
+  test('refreshes the pin on a later save when Google was down during the address change', async () => {
+    stubGoogle(byAddress({ Alexanderplatz: ALEXANDERPLATZ }))
+    const spot = await payload.create({
+      collection: 'spots',
+      data: { name: 'Spot', street: 'Alexanderplatz 1', city: 'Berlin' },
+    })
+    vi.restoreAllMocks()
+    stubGoogle(() => ({ status: 'OVER_QUERY_LIMIT' }))
+    await payload.update({
+      collection: 'spots',
+      id: spot.id,
+      data: { street: 'Marienplatz 1', city: 'München' },
+    })
+
+    vi.restoreAllMocks()
+    stubGoogle(byAddress({ Marienplatz: MARIENPLATZ }))
+    const later = await payload.update({
+      collection: 'spots',
+      id: spot.id,
+      data: { name: 'Renamed' },
+    })
+
+    expect(later.location).toEqual([11.5755, 48.1374])
   })
 
   test('drops the pin when the coordinates are cleared along with an ungeocodable address', async () => {

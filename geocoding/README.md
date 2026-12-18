@@ -60,7 +60,7 @@ geocodingField({
 
 This adds two fields next to the point:
 
-- `location_meta`, a JSON field holding the selected place: `name`, `formattedAddress`, `placeId`, `types`, and for server-side geocoding also `precision`, `partialMatch` and the geocoded `query`. In the admin panel it renders as an address autocomplete that fills both fields.
+- `location_meta`, a JSON field holding the selected place: `name`, `formattedAddress`, `placeId`, `types`, and for server-side geocoding also `precision`, `partialMatch`, the geocoded `query` and `country`, and `source` (`derived` from the `address` option or `explicit` from `{name}_address`). In the admin panel it renders as an address autocomplete that fills both fields.
 - `location_address`, a text field hidden in the admin panel: an address written there is geocoded on save and then cleared (see [Usage with AI agents and the API](#usage-with-ai-agents-and-the-api)). It is a regular field, not a virtual one, so content tools and MCP servers that hide virtual fields still offer it. On Postgres and SQLite it adds an always-empty column.
 
 A localized point gets a localized `_meta` and `_address` too.
@@ -94,17 +94,17 @@ geocodingField({
 })
 ```
 
-| Situation on save                                               | Result                                                     |
-| --------------------------------------------------------------- | ---------------------------------------------------------- |
-| The point is empty and the address is complete                  | The point is geocoded (again on every save until it fills) |
-| The caller sets the point                                       | The point is kept; nothing is geocoded                     |
-| The address changes and the stored point came from geocoding    | The point is geocoded again                                |
-| The address changes and the stored point was entered or picked  | The point is kept                                          |
-| No match, or a match below `minPrecision`, for an empty point   | The point stays empty; a required one refuses publishing   |
-| No match, or a match below `minPrecision`, for a geocoded point | The save is refused, drafts included (see below)           |
-| The provider is down, over quota or refuses the key             | A stored point is kept; an empty one is tried next save    |
-| An autosave                                                     | Nothing is geocoded                                        |
-| A draft save                                                    | Failures for an empty point do not refuse the save         |
+| Situation on save                                                        | Result                                                                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| The point is empty and the address is complete                           | The point is geocoded (again on every save until it fills)                            |
+| The caller sets the point                                                | The point is kept; nothing is geocoded                                                |
+| The address no longer matches the one the stored point was geocoded from | The point is geocoded again (also after an autosave or a failed attempt)              |
+| The address changes and the stored point was entered or picked           | The point is kept                                                                     |
+| No match, or a match below `minPrecision`, for an empty point            | The point stays empty; a required one refuses publishing                              |
+| No match, or a match below `minPrecision`, for a geocoded point          | The save is refused, drafts included (see below)                                      |
+| The provider is down, over quota or refuses the key                      | A stored point is kept and refreshed on a later save; an empty one is tried next save |
+| An autosave                                                              | Nothing is geocoded                                                                   |
+| A draft save                                                             | Failures for an empty point do not refuse the save                                    |
 
 Pass `country` (ISO 3166-1 alpha-2) whenever it is known, either from `address` or with the field's `country` option (a code or a function of the document): without it, a street name that exists in several countries can resolve to the wrong one. The stored address is in the request locale for a localized point, and in the default locale otherwise. A save across all locales (`locale: 'all'`) does not geocode.
 

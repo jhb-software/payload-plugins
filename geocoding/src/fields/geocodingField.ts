@@ -49,11 +49,13 @@ export const geocodingField = (config: GeoCodingFieldConfig): Field => {
         additionalProperties: false,
         properties: {
           name: { type: 'string' },
+          country: { type: 'string' },
           formattedAddress: { type: 'string' },
           partialMatch: { type: 'boolean' },
           placeId: { type: 'string' },
           precision: { type: 'string', enum: ['exact', 'interpolated', 'center', 'approximate'] },
           query: { type: 'string' },
+          source: { type: 'string', enum: ['derived', 'explicit'] },
           types: { type: 'array', items: { type: 'string' } },
         },
         required: ['formattedAddress', 'placeId', 'name', 'types'],

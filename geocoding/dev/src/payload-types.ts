@@ -160,11 +160,13 @@ export interface Page {
   title?: string | null;
   location_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -178,11 +180,13 @@ export interface Page {
   location_address?: string | null;
   location0_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -196,11 +200,13 @@ export interface Page {
   location0_address?: string | null;
   location1_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -214,11 +220,13 @@ export interface Page {
   location1_address?: string | null;
   location2_meta: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -232,11 +240,13 @@ export interface Page {
   location2_address?: string | null;
   location3_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -250,11 +260,13 @@ export interface Page {
   location3_address?: string | null;
   lockedLocation_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -269,11 +281,13 @@ export interface Page {
   locationGroup?: {
     location_meta?: {
       name: string;
+      country?: string;
       formattedAddress: string;
       partialMatch?: boolean;
       placeId: string;
       precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
       query?: string;
+      source?: 'derived' | 'explicit';
       types: string[];
     };
     /**
@@ -290,11 +304,13 @@ export interface Page {
     | {
         location_meta?: {
           name: string;
+          country?: string;
           formattedAddress: string;
           partialMatch?: boolean;
           placeId: string;
           precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
           query?: string;
+          source?: 'derived' | 'explicit';
           types: string[];
         };
         /**
@@ -353,11 +369,13 @@ export interface Venue {
   country?: string | null;
   coordinates_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -385,11 +403,13 @@ export interface Spot {
   country?: string | null;
   location_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
@@ -413,11 +433,13 @@ export interface Tour {
   title?: string | null;
   meetingPoint_meta?: {
     name: string;
+    country?: string;
     formattedAddress: string;
     partialMatch?: boolean;
     placeId: string;
     precision?: 'exact' | 'interpolated' | 'center' | 'approximate';
     query?: string;
+    source?: 'derived' | 'explicit';
     types: string[];
   };
   /**
