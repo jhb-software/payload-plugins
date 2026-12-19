@@ -18,24 +18,24 @@
     "seed": "cross-env PAYLOAD_CONFIG_PATH=./src/payload.config.ts tsx seed-db.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.133",
+    "@ai-sdk/openai": "^4.0.138",
     "@jhb.software/payload-content-translator-plugin": "workspace:*",
     "@jhb.software/payload-pages-plugin": "workspace:*",
-    "@payloadcms/db-mongodb": "^3.95.0",
-    "@payloadcms/next": "^3.95.0",
-    "@payloadcms/richtext-lexical": "^3.95.0",
-    "@payloadcms/translations": "^3.95.0",
-    "@payloadcms/ui": "^3.95.0",
-    "ai": "^7.1.4",
-    "next": "16.5.1",
-    "payload": "^3.95.0",
+    "@payloadcms/db-mongodb": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/richtext-lexical": "^3.97.0",
+    "@payloadcms/translations": "^3.97.0",
+    "@payloadcms/ui": "^3.97.0",
+    "ai": "^7.1.10",
+    "next": "16.5.3",
+    "payload": "^3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "engines": {
     "node": ">=22.12.0"
