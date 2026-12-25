@@ -20,9 +20,11 @@ minimumReleaseAgeExclude:
 
 overrides:
   css-what: '^8.1.0'
+  css-select: '^7.0.0'
+  domutils: '^4.1.2'
   js-yaml: '^4.3.2'
   dompurify: '^3.4.13'
-  prettier: '3.10.2'
+  prettier: '3.10.3'
   next: '16.5.3'
   happy-dom: '^21.0.4'
   'minimatch@>=7.0.0 <11.0.1': '^11.0.1'
