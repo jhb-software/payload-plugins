@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - **BREAKING**: drop support for Astro 5, which leaves some attribute values unescaped and thereby allows stored XSS through link URLs and styles. Upgrade to Astro 6 or later.
 - **BREAKING**: prevent stored XSS. HTML and entities in styled text now show literally. Links with a protocol other than `http`, `https`, `mailto`, `tel`, `sms` or `ftp` (e.g. `whatsapp:`) render as plain text, so check stored content for them. Text styles are limited to `color`, `background-color`, `font-weight`, `font-style`, `text-decoration` and `text-transform` with simple values (no `!important`), so `font-size`, `font-family` and `background` are removed, and styles on links are ignored. Invalid heading and list tags throw, and invalid paragraph alignments and indents are ignored.
