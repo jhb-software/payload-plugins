@@ -42,15 +42,15 @@
   "devDependencies": {
     "@payloadcms/eslint-config": "^3.28.0",
     "@swc/cli": "^0.8.2",
-    "@swc/core": "^1.16.31",
+    "@swc/core": "^1.16.32",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.4",
     "payload": "^3.97.0",
     "prettier": "3.10.3",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "typescript": "^6.0.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "files": [
