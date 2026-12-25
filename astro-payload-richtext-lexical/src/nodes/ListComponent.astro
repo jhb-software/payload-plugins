@@ -87,6 +87,12 @@ function processListItems(children: LexicalNode[]): ProcessedListItem[] {
 }
 
 const processedItems = processListItems(node.children ?? [])
+
+// Astro renders any element name, including `script`, and the stored JSON is not validated.
+if (!['ol', 'ul'].includes(node.tag)) {
+  throw new Error('Error: invalid list tag: ' + JSON.stringify(node.tag))
+}
+
 const Tag = node.tag
 ---
 

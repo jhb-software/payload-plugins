@@ -1,9 +1,12 @@
 ---
 import type { TextNode } from '../types.js'
+import { sanitizeTextStyle } from './textStyle.js'
 
 type Props = { node: TextNode }
 
 const { node } = Astro.props
+
+const style = sanitizeTextStyle(node.style)
 
 const BOLD_MASK = 1
 const ITALIC_MASK = 2
@@ -27,11 +30,7 @@ function getTextFormats(formatNumber: number) {
 ---
 
 {() => {
-  let domItem = node.style ? (
-    <span style={node.style} set:html={node.text ?? ''} />
-  ) : (
-    (node.text ?? '')
-  )
+  let domItem = style ? <span style={style}>{node.text ?? ''}</span> : (node.text ?? '')
 
   if (typeof node.format === 'number') {
     const textFormat = getTextFormats(node.format)

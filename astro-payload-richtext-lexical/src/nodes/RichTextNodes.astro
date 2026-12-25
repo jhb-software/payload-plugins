@@ -28,12 +28,26 @@ type Props = {
   resolveInternalLink?: ResolveInternalLink
 }
 
+const TEXT_ALIGNMENTS = ['left', 'start', 'center', 'right', 'end', 'justify']
+
+/** Drops unknown values, which could otherwise add arbitrary CSS declarations to the paragraph. */
+function getTextAlign(format: ParagraphNode['format']): string | undefined {
+  return TEXT_ALIGNMENTS.includes(format) ? format : undefined
+}
+
+const MAX_INDENT = 20
+
+/** Limits the indent, because a negative or huge one could move the text over other parts of the page. */
+function getTextIndent(indent: unknown): string | undefined {
+  if (typeof indent !== 'number' || indent <= 0) return undefined
+
+  return `${Math.min(indent, MAX_INDENT) * 1.5}rem`
+}
+
 const { nodes, BlockRenderer, UploadRenderer, slugifyHeadingId, resolveInternalLink } = Astro.props
 ---
 
 {nodes?.map((node) => {
-  const indentStyle = node.indent ? `${node.indent * 1.5}rem` : undefined
-
   switch (node.type) {
     case 'link':
     case 'autolink':
@@ -87,7 +101,12 @@ const { nodes, BlockRenderer, UploadRenderer, slugifyHeadingId, resolveInternalL
       )
     case 'paragraph':
       return (
-        <p style={{ 'text-indent': indentStyle, 'text-align': (node as ParagraphNode).format }}>
+        <p
+          style={{
+            'text-indent': getTextIndent(node.indent),
+            'text-align': getTextAlign((node as ParagraphNode).format),
+          }}
+        >
           <Astro.self
             nodes={node.children ?? []}
             BlockRenderer={BlockRenderer}
@@ -119,6 +138,8 @@ const { nodes, BlockRenderer, UploadRenderer, slugifyHeadingId, resolveInternalL
           RichTextRenderer={Astro.self}
           BlockRenderer={BlockRenderer}
           UploadRenderer={UploadRenderer}
+          slugifyHeadingId={slugifyHeadingId}
+          resolveInternalLink={resolveInternalLink}
         />
       )
     case 'horizontalrule':

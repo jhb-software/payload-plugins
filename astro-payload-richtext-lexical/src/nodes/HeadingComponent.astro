@@ -8,6 +8,11 @@ type Props = {
 
 const { node, slugifyHeadingId } = Astro.props
 
+// Astro renders any element name, including `script`, and the stored JSON is not validated.
+if (!['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tag)) {
+  throw new Error('Error: invalid heading tag: ' + JSON.stringify(node.tag))
+}
+
 const HeadingTag = node.tag
 
 /**

@@ -23,6 +23,21 @@ function defaultResolveInternalLink(doc: Record<string, unknown>): string {
   )
 }
 
+// Payload does not validate URLs written through its API, so `javascript:` and similar can reach this renderer.
+const ALLOWED_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:', 'sms:', 'ftp:']
+
+/**
+ * Parses with `URL` because it normalizes case, whitespace and control characters like browsers do.
+ * The base only serves to make relative URLs parseable.
+ */
+function hasAllowedProtocol(href: string): boolean {
+  try {
+    return ALLOWED_PROTOCOLS.includes(new URL(href, 'https://relative.invalid').protocol)
+  } catch {
+    return false
+  }
+}
+
 function createLinkElement(node: LinkNode, resolve: ResolveInternalLink) {
   let href = ''
 
@@ -68,20 +83,24 @@ function createLinkElement(node: LinkNode, resolve: ResolveInternalLink) {
     )
   }
 
+  // Render only the link text, so that a single unsupported link does not fail the whole page.
+  if (!hasAllowedProtocol(href)) {
+    return null
+  }
+
   const target = node.fields.newTab ? '_blank' : undefined
   const rel = target ? 'noopener' : undefined
 
-  return { href, target, rel, style: (node as unknown as TextNode).style }
+  return { href, target, rel }
 }
 
 const linkElement = createLinkElement(node, resolveInternalLink ?? defaultResolveInternalLink)
 ---
 
-<a
-  href={linkElement.href}
-  target={linkElement.target}
-  rel={linkElement.rel}
-  style={linkElement.style}
->
+{linkElement ? (
+  <a href={linkElement.href} target={linkElement.target} rel={linkElement.rel}>
+    <slot />
+  </a>
+) : (
   <slot />
-</a>
+)}

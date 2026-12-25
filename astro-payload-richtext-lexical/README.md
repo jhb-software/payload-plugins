@@ -164,6 +164,16 @@ The function signature:
 type ResolveInternalLink = (doc: Record<string, unknown>, relationTo: string) => string | undefined
 ```
 
+## Untrusted Content
+
+Rich text can be written by anyone with access to the CMS or its API, so the renderer restricts what it outputs:
+
+- Text is always escaped.
+- Links with a protocol other than `http`, `https`, `mailto`, `tel`, `sms` or `ftp` render as plain text.
+- Text styles are limited to `color`, `background-color`, `font-weight`, `font-style`, `text-decoration` and `text-transform` with simple values. Styles on links are ignored.
+
+A custom `BlockRenderer` or `UploadRenderer` receives the stored node unfiltered and must handle it as untrusted.
+
 ## Supported Node Types
 
 - `heading` (h1-h6)

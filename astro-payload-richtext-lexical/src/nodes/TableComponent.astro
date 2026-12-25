@@ -1,5 +1,5 @@
 ---
-import type { TableNode } from '../types.js'
+import type { ResolveInternalLink, SlugifyHeadingId, TableNode } from '../types.js'
 import type { AstroComponentFactory } from 'astro/runtime/server'
 import { buildTableModel } from './tableModel.js'
 
@@ -8,9 +8,18 @@ type Props = {
   RichTextRenderer: AstroComponentFactory
   BlockRenderer?: AstroComponentFactory
   UploadRenderer?: AstroComponentFactory
+  slugifyHeadingId?: SlugifyHeadingId | false
+  resolveInternalLink?: ResolveInternalLink
 }
 
-const { node, RichTextRenderer, BlockRenderer, UploadRenderer } = Astro.props
+const {
+  node,
+  RichTextRenderer,
+  BlockRenderer,
+  UploadRenderer,
+  slugifyHeadingId,
+  resolveInternalLink,
+} = Astro.props
 
 const { headRows, bodyRows } = buildTableModel(node)
 ---
@@ -28,6 +37,8 @@ const { headRows, bodyRows } = buildTableModel(node)
                   nodes={cell.children}
                   BlockRenderer={BlockRenderer}
                   UploadRenderer={UploadRenderer}
+                  slugifyHeadingId={slugifyHeadingId}
+                  resolveInternalLink={resolveInternalLink}
                 />
               </CellTag>
             )
@@ -49,6 +60,8 @@ const { headRows, bodyRows } = buildTableModel(node)
                   nodes={cell.children}
                   BlockRenderer={BlockRenderer}
                   UploadRenderer={UploadRenderer}
+                  slugifyHeadingId={slugifyHeadingId}
+                  resolveInternalLink={resolveInternalLink}
                 />
               </CellTag>
             )
