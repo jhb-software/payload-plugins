@@ -87,3 +87,15 @@ A Payload CMS plugin that adds an AI chat agent for reading, creating, and updat
 An Astro component that renders Payload CMS Lexical rich text content. Supports dependency injection for custom Block and Upload renderers.
 
 [→ Astro Payload RichText Lexical](./astro-payload-richtext-lexical)
+
+## Community Plugins
+
+These plugins are built and maintained outside this repository.
+
+### Payload Conditions
+
+[![NPM Version](https://img.shields.io/npm/v/%40remy90%2Fpayload-conditions-plugin)](https://www.npmjs.com/package/@remy90/payload-conditions-plugin)
+
+A plugin for building conditional questionnaires in the Payload CMS admin panel. Editors create pages that show or hide based on earlier answers, and the frontend applies the same rules through a companion engine package with a React hook.
+
+[→ Payload Conditions](https://github.com/remy90/payload-conditions)
