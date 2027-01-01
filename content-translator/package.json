@@ -51,8 +51,8 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.4",
     "prettier": "3.10.3",
-    "rimraf": "^6.1.6",
-    "tsx": "^4.23.16",
+    "rimraf": "^6.1.7",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3",
     "vite": "^8.4.6"
   },

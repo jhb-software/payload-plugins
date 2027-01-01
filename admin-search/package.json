@@ -48,7 +48,7 @@
     "eslint": "^9.39.4",
     "payload": "^3.97.0",
     "prettier": "3.10.3",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

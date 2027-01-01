@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
-    "tsx": "^4.23.16"
+    "tsx": "^4.23.18"
   },
   "engines": {
     "node": ">=22.12.0"
